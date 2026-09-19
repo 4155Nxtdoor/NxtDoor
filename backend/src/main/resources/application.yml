@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: nxtdoor-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/nxtdoor}
+    username: ${DATABASE_USERNAME:nxtdoor}
+    password: ${DATABASE_PASSWORD:nxtdoor}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8080}
+
+nxtdoor:
+  jwt:
+    secret: ${JWT_SECRET:change-me-before-running-auth}
+    expiration: ${JWT_EXPIRATION:86400000}
