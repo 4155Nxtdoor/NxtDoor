@@ -1,10 +1,10 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: nxtdoor-backend
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/nxtdoor}
-    username: ${DATABASE_USERNAME:nxtdoor}
-    password: ${DATABASE_PASSWORD:nxtdoor}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -16,6 +16,13 @@ server:
   port: ${PORT:8080}
 
 nxtdoor:
+  environment: ${ENVIRONMENT:debug}
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
   jwt:
     secret: ${JWT_SECRET:change-me-before-running-auth}
     expiration: ${JWT_EXPIRATION:86400000}
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
