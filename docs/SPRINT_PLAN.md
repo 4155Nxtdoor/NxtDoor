@@ -20,15 +20,17 @@ With 5 people, tracks won't always split evenly (e.g., 3-and-2) — that's fine,
 
 Not a feature week, purely foundation.
 
-- Repo scaffolding: monorepo (frontend/backend) — document it this decision in the README.
-- Project file structure established (.gitkeep files in empty folders are fine for now)
-- Spring Boot project initialized (Spring Initializr) with base dependencies from `TECHNICAL_STACK.md`.
-- Vite + React + TS project initialized with CSS configured.
-- Postgres instance provisioned (Neon) and connection verified from Spring Boot.
-- Cloudinary account created, credentials in `.env.example`.
-- Email provider (Resend/Brevo) account created.
-- GitHub Actions skeleton (build + test on PR).
-- Rough wireframes for signup, profile, swipe deck, matches, and chat screens (doesn't need to be Figma-polished — a whiteboard photo is fine).
+- [x] Repo scaffolding: monorepo (frontend/backend) — document this decision in the README.
+- [x] Project file structure established (.gitkeep files in empty folders are fine for now)
+- [x] Spring Boot project initialized (Spring Initializr) with base dependencies from `TECHNICAL_STACK.md`.
+- [x] Vite + React + TS project initialized with CSS configured.
+- [x] Postgres instance provisioned (Neon) and connection verified from Spring Boot.
+- [x] Cloudinary account created, credentials in `.env.example`.
+- [x] Email provider (Resend/Brevo) account created.
+- [x] GitHub Actions skeleton (build + test on PR).
+- [ ] Rough wireframes for signup, profile, swipe deck, matches, and chat screens (doesn't need to be Figma-polished — a whiteboard photo is fine).
+
+**Track completion:** [x] Track A complete for Week 0  |  [ ] Track B complete for Week 0
 
 **Decisions to lock in before Week 1:** Who's on Track A vs. Track B for Week 1.
 
@@ -36,9 +38,24 @@ Not a feature week, purely foundation.
 
 ## Week 1 — Auth Foundation
 
-**Track A:** `User` entity + schema (Flyway migration), registration endpoint with `@charlotte.edu` domain validation, password hashing, email verification flow (send token, verify endpoint), login endpoint issuing a JWT, backend deployment pipeline stood up.
+**Track A checklist**
 
-**Track B:** App routing/shell, signup and login pages wired to endpoints as Track A ships them mid-week, global auth state (store JWT, protected route wrapper), base design system components (button, input, card) in Tailwind, frontend deployment pipeline stood up.
+- [x] `User` entity + schema (Flyway migration)
+- [x] Registration endpoint with `@charlotte.edu` domain validation
+- [x] Password hashing
+- [x] Email verification flow (send token, verify endpoint)
+- [x] Login endpoint issuing a JWT
+- [x] Backend deployment pipeline stood up
+
+**Track B checklist**
+
+- [ ] App routing/shell
+- [ ] Signup and login pages wired to endpoints as Track A ships them mid-week
+- [ ] Global auth state (store JWT, protected route wrapper)
+- [ ] Base design system components (button, input, card) in plain CSS
+- [ ] Frontend deployment pipeline stood up
+
+**Track completion:** [x] Track A complete for Week 1  |  [ ] Track B complete for Week 1
 
 **Definition of done:** A user can sign up with a `@charlotte.edu` email, verify it, and log in — end to end, deployed.
 
@@ -48,9 +65,19 @@ Not a feature week, purely foundation.
 
 ## Week 2 — Profiles
 
-**Track A:** `Profile` entity (bio, interest tags, linked to `User`), CRUD endpoints for profile create/update/fetch, photo upload endpoint (accepts image, pushes to Cloudinary, stores resulting URL).
+**Track A checklist**
 
-**Track B:** Profile creation/edit form (React Hook Form + Zod), photo upload UI, profile view component (reused later for swipe cards).
+- [x] `Profile` entity (bio, interest tags, linked to `User`)
+- [x] CRUD endpoints for profile create/update/fetch
+- [x] Photo upload endpoint (accepts image, pushes to Cloudinary, stores resulting URL)
+
+**Track B checklist**
+
+- [ ] Profile creation/edit form (React Hook Form + Zod)
+- [ ] Photo upload UI
+- [ ] Profile view component (reused later for swipe cards)
+
+**Track completion:** [x] Track A complete for Week 2  |  [ ] Track B complete for Week 2
 
 **Definition of done:** A logged-in user can create/edit a profile with at least one photo, and it persists and displays correctly after refresh.
 
@@ -60,9 +87,24 @@ Not a feature week, purely foundation.
 
 ## Week 3 — Swipe, Match & Matches List
 
-**Track A:** `Swipe` entity, `Match` entity, candidate-discovery endpoint (returns one unswiped profile at a time, excluding self), swipe-submission endpoint, match-creation logic (mutual "yes" → create `Match` row), matches-list endpoint.
+**Track A checklist**
 
-**Track B:** Swipe deck UI (`react-tinder-card` or Framer Motion), Yes/No buttons as a non-gesture fallback, "It's a Match!" UI moment, matches list screen, wiring to discovery/swipe/matches-list endpoints.
+- [ ] `Swipe` entity
+- [ ] `Match` entity
+- [ ] Candidate-discovery endpoint (returns one unswiped profile at a time, excluding self)
+- [ ] Swipe-submission endpoint
+- [ ] Match-creation logic (mutual "yes" → create `Match` row)
+- [ ] Matches-list endpoint
+
+**Track B checklist**
+
+- [ ] Swipe deck UI (`react-tinder-card` or Framer Motion)
+- [ ] Yes/No buttons as a non-gesture fallback
+- [ ] "It's a Match!" UI moment
+- [ ] Matches list screen
+- [ ] Wiring to discovery/swipe/matches-list endpoints
+
+**Track completion:** [ ] Track A complete for Week 3  |  [ ] Track B complete for Week 3
 
 **Definition of done:** Two test accounts can swipe on each other, see a match trigger, and see each other in their matches list. This is the heart of the demo — don't move on to Week 4 until it's solid, since messaging depends on matches existing.
 
@@ -72,9 +114,19 @@ Not a feature week, purely foundation.
 
 ## Week 4 — Messaging
 
-**Track A:** `Message` entity (linked to a `Match`), send-message endpoint, fetch-messages-by-match endpoint (paginated or not — see decision below).
+**Track A checklist**
 
-**Track B:** Chat UI opened from a match, message list + send box, polling wired to the fetch-messages endpoint (see `TECHNICAL_STACK.md` section 2a for the recommended polling approach over WebSockets).
+- [ ] `Message` entity (linked to a `Match`)
+- [ ] Send-message endpoint
+- [ ] Fetch-messages-by-match endpoint (paginated or not — see decision below)
+
+**Track B checklist**
+
+- [ ] Chat UI opened from a match
+- [ ] Message list + send box
+- [ ] Polling wired to the fetch-messages endpoint (see `TECHNICAL_STACK.md` section 2a for the recommended polling approach over WebSockets)
+
+**Track completion:** [ ] Track A complete for Week 4  |  [ ] Track B complete for Week 4
 
 **Definition of done:** Two matched test accounts can exchange messages and see each other's messages appear within the polling interval, both locally and on the deployed environment.
 
@@ -84,12 +136,14 @@ Not a feature week, purely foundation.
 
 ## Week 5 — Polish, QA, Demo Prep (all hands)
 
-- Cross-browser/cross-device pass on all core flows, including chat.
-- Seed script for realistic-looking demo data (several fake profiles with varied interests/photos, and a couple of pre-existing matches with sample chat history) so the live demo doesn't rely on typing everything in front of the class.
-- Fix whatever issues turn up in a full internal walkthrough of the app as if it were the real demo.
-- Security sanity check: confirm every non-public endpoint actually requires a valid JWT, and that messages can only be read/sent by the two users on that match.
-- Basic error states (failed login, no more candidates to swipe, message failed to send, etc.) — don't let the demo hit a raw stack trace.
-- Prepare demo script: who presents which part, and a fallback plan if the free-tier backend is cold-starting right as the demo starts.
+- [ ] Cross-browser/cross-device pass on all core flows, including chat.
+- [ ] Seed script for realistic-looking demo data (several fake profiles with varied interests/photos, and a couple of pre-existing matches with sample chat history) so the live demo doesn't rely on typing everything in front of the class.
+- [ ] Fix whatever issues turn up in a full internal walkthrough of the app as if it were the real demo.
+- [ ] Security sanity check: confirm every non-public endpoint actually requires a valid JWT, and that messages can only be read/sent by the two users on that match.
+- [ ] Basic error states (failed login, no more candidates to swipe, message failed to send, etc.) — don't let the demo hit a raw stack trace.
+- [ ] Prepare demo script: who presents which part, and a fallback plan if the free-tier backend is cold-starting right as the demo starts.
+
+**Track completion:** [ ] Track A complete for Week 5  |  [ ] Track B complete for Week 5
 
 **Decisions to lock in before this week is done:** final demo script/order and who presents each section; whether any stretch goals (un-match, block/report) made it in and need to be included in the walkthrough.
 
