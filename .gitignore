@@ -3,6 +3,14 @@
 
 # Log file
 *.log
+npm-debug.log*
+
+# npm files
+node_modules
+dist
+dist-ssr
+*.local
+*.tsbuildinfo
 
 # BlueJ files
 *.ctxt
