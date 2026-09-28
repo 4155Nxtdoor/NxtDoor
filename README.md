@@ -6,7 +6,7 @@ friendships through profiles, mutual interest, and messaging.
 ## Project Layout
 
 - `backend/` Spring Boot REST API
-- `frontend/` React application (to be initialized)
+- `frontend/` React + TypeScript application (Vite)
 - `docs/` product requirements, technical stack, and sprint plan
 
 ## First-Time Setup
@@ -46,16 +46,33 @@ or isolated local API runs.
 
 ### Frontend
 
-> Placeholder: initialize the Vite React TypeScript application here once the
-> frontend track begins.
+Prerequisites:
 
-Planned setup:
+- Node.js 20.19+ or 22.12+ (required by Vite)
+
+From the repository root:
 
 ```powershell
 cd frontend
-# npm install
-# npm run dev
+Copy-Item .env.example .env
+npm install
+npm run dev      # http://localhost:5173
 ```
+
+Other scripts: `npm run build`, `npm test` (Vitest + React Testing Library),
+and `npm run lint` (oxlint). The dev server is pinned to port 5173 to match the
+backend's `FRONTEND_ORIGIN` CORS setting.
+
+Source layout under `frontend/src/`:
+
+- `api/` API client functions and TanStack Query hooks for backend endpoints
+- `components/` reusable UI components (buttons, inputs, cards, swipe card)
+- `pages/` route-level screens (signup, login, profile, swipe, matches, chat)
+- `hooks/` shared custom hooks
+- `context/` React Context providers (e.g. auth/JWT state)
+- `types/` shared TypeScript types mirroring backend DTOs
+- `assets/` static images imported by components
+- `test/` Vitest setup
 
 ### Full Stack via Docker
 
