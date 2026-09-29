@@ -1,16 +1,26 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { login } from "../api/auth";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const navigate = useNavigate();
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    console.log("Login submitted:", {
-      email,
-      password,
-    });
+    try {
+      const response = await login({
+        email,
+        password,
+      });
+
+      console.log("Login successful:", response);
+    } catch (error) {
+      console.error("Login failed:", error);
+    }
   };
 
   return (
@@ -62,7 +72,11 @@ function LoginPage() {
           <div className="signup-prompt">
             <span>Don't have an account?</span>
 
-            <button className="signup-button" type="button">
+            <button
+              className="signup-button"
+              type="button"
+              onClick={() => navigate("/signup")}
+            >
               Sign Up
             </button>
           </div>
