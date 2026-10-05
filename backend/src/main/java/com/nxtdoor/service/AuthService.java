@@ -13,6 +13,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -35,22 +36,29 @@ public class AuthService {
         this.emailService = emailService;
     }
 
+    @Transactional
     public void register(RegisterRequest request) {
-        String email = normalize(request.email());
-        if (!email.endsWith(SCHOOL_DOMAIN)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A @charlotte.edu email is required");
-        }
+        String email = requireSchoolEmail(request.email());
         if (users.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account already exists for this email");
         }
 
         User user = users.save(new User(email, passwordEncoder.encode(request.password())));
-        String token = UUID.randomUUID().toString().replace("-", "");
-        tokens.deleteByUserId(user.getId());
-        tokens.save(new VerificationToken(token, user.getId(), Instant.now().plus(Duration.ofHours(24))));
-        emailService.sendVerification(email, token);
+        sendNewVerificationToken(user);
     }
 
+    /**
+     * Issues a fresh verification link so an expired or lost email doesn't lock the account out.
+     * Responds the same way whether or not the account exists, so it can't be used to probe emails.
+     */
+    @Transactional
+    public void resendVerification(String rawEmail) {
+        users.findByEmail(normalize(rawEmail))
+                .filter(user -> !user.isEmailVerified())
+                .ifPresent(this::sendNewVerificationToken);
+    }
+
+    @Transactional
     public void verify(String token) {
         VerificationToken verificationToken = tokens.findByToken(token)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid verification token"));
@@ -65,12 +73,30 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        User user = users.findByEmail(normalize(request.email()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
-        if (!user.isEmailVerified() || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials or unverified email");
+        String email = requireSchoolEmail(request.email());
+        User user = users.findByEmail(email)
+                .filter(found -> passwordEncoder.matches(request.password(), found.getPasswordHash()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Incorrect email or password"));
+        if (!user.isEmailVerified()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Please verify your email before logging in");
         }
         return new AuthResponse(jwtService.issue(user.getEmail()), user.getEmail());
+    }
+
+    private void sendNewVerificationToken(User user) {
+        String token = UUID.randomUUID().toString().replace("-", "");
+        tokens.deleteByUserId(user.getId());
+        tokens.save(new VerificationToken(token, user.getId(), Instant.now().plus(Duration.ofHours(24))));
+        emailService.sendVerification(user.getEmail(), token);
+    }
+
+    private String requireSchoolEmail(String rawEmail) {
+        String email = normalize(rawEmail);
+        if (!email.endsWith(SCHOOL_DOMAIN)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A @charlotte.edu email is required");
+        }
+        return email;
     }
 
     private String normalize(String email) {

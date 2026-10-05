@@ -1,103 +1,93 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { Link } from "react-router-dom";
 import { register } from "../api/auth";
+import { Alert } from "../components/Alert";
+import { AuthLayout } from "../components/AuthLayout";
+import { Button } from "../components/Button";
+import { ResendVerification } from "../components/ResendVerification";
+import { TextField } from "../components/TextField";
+import { signUpSchema, type SignUpForm } from "../types/auth";
 
 function SignUpPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const form = useForm<SignUpForm>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: { email: "", password: "", confirmPassword: "" },
+  });
+  const { errors } = form.formState;
 
-  const navigate = useNavigate();
+  const signUp = useMutation({ mutationFn: register });
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    setMessage("");
-    setError("");
-
-    try {
-      const response = await register({
-        email,
-        password,
-      });
-
-      setMessage(response.message);
-    } catch (error) {
-      setError("Registration failed. Please check your information.");
-      console.error("Registration failed:", error);
-    }
-  };
+  if (signUp.isSuccess) {
+    const email = signUp.variables.email;
+    return (
+      <AuthLayout title="Check your email">
+        <Alert tone="success">
+          We sent a verification link to <strong>{email}</strong>. Open it to
+          finish creating your account. The link expires in 24 hours.
+        </Alert>
+        <p className="auth-card__muted">Didn&apos;t get it?</p>
+        <ResendVerification email={email} />
+        <p className="auth-card__switch">
+          Already verified? <Link to="/login">Log in</Link>
+        </p>
+      </AuthLayout>
+    );
+  }
 
   return (
-    <main className="login-page">
-      <section className="login-card">
-        <div className="brand">
-          <h1>NxtDoor</h1>
-          <p>Find your people at UNC Charlotte.</p>
-        </div>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Sign up to start connecting with people on campus."
+    >
+      <form
+        noValidate
+        onSubmit={form.handleSubmit((values) =>
+          signUp.mutate({ email: values.email, password: values.password }),
+        )}
+      >
+        <TextField
+          label="UNCC Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@charlotte.edu"
+          error={errors.email?.message}
+          {...form.register("email")}
+        />
+        <TextField
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Create a password"
+          hint="At least 8 characters."
+          error={errors.password?.message}
+          {...form.register("password")}
+        />
+        <TextField
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Re-enter your password"
+          error={errors.confirmPassword?.message}
+          {...form.register("confirmPassword")}
+        />
 
-        <div className="login-content">
-          <h2>Create Your Account</h2>
+        {signUp.isError && <Alert tone="error">{signUp.error.message}</Alert>}
 
-          <p className="login-subtitle">
-            Sign up to start connecting with people on campus.
-          </p>
+        <Button
+          type="submit"
+          className="button--block"
+          loading={signUp.isPending}
+        >
+          Sign Up
+        </Button>
+      </form>
 
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="email">UNCC Email</label>
-
-              <input
-                id="email"
-                type="email"
-                placeholder="you@charlotte.edu"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="password">Password</label>
-
-              <input
-                id="password"
-                type="password"
-                placeholder="Create a password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                minLength={8}
-                maxLength={100}
-                required
-              />
-
-              <small>Password must be at least 8 characters.</small>
-            </div>
-
-            {message && <p>{message}</p>}
-
-            {error && <p>{error}</p>}
-
-            <button className="login-button" type="submit">
-              Sign Up
-            </button>
-          </form>
-
-          <div className="signup-prompt">
-            <span>Already have an account?</span>
-
-            <button
-              className="signup-button"
-              type="button"
-              onClick={() => navigate("/login")}
-            >
-              Log In
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
+      <p className="auth-card__switch">
+        Already have an account? <Link to="/login">Log in</Link>
+      </p>
+    </AuthLayout>
   );
 }
 

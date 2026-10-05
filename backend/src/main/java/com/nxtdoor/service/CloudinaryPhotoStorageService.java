@@ -3,10 +3,12 @@ package com.nxtdoor.service;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import java.io.IOException;
+import org.springframework.http.HttpStatus;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CloudinaryPhotoStorageService implements PhotoStorageService {
@@ -25,13 +27,18 @@ public class CloudinaryPhotoStorageService implements PhotoStorageService {
     }
 
     @Override
-    public String upload(MultipartFile photo) throws IOException {
+    public String upload(MultipartFile photo) {
         if (photo.isEmpty() || photo.getContentType() == null || !photo.getContentType().startsWith("image/")) {
-            throw new IllegalArgumentException("A non-empty image file is required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A non-empty image file is required");
         }
-        Map<?, ?> result = cloudinary.uploader().upload(photo.getBytes(), ObjectUtils.asMap(
-                "folder", "nxtdoor/profiles",
-                "resource_type", "image"));
-        return result.get("secure_url").toString();
+        try {
+            Map<?, ?> result = cloudinary.uploader().upload(photo.getBytes(), ObjectUtils.asMap(
+                    "folder", "nxtdoor/profiles",
+                    "resource_type", "image"));
+            return result.get("secure_url").toString();
+        } catch (IOException | RuntimeException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Photo upload failed, please try again",
+                    exception);
+        }
     }
 }

@@ -6,7 +6,7 @@ import com.nxtdoor.model.Profile;
 import com.nxtdoor.model.User;
 import com.nxtdoor.repository.ProfileRepository;
 import com.nxtdoor.repository.UserRepository;
-import java.util.UUID;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,12 +14,16 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class ProfileService {
 
+    public static final int MAX_PHOTOS = 6;
+
     private final ProfileRepository profiles;
     private final UserRepository users;
+    private final PhotoStorageService photoStorage;
 
-    public ProfileService(ProfileRepository profiles, UserRepository users) {
+    public ProfileService(ProfileRepository profiles, UserRepository users, PhotoStorageService photoStorage) {
         this.profiles = profiles;
         this.users = users;
+        this.photoStorage = photoStorage;
     }
 
     public ProfileResponse get(String email) {
@@ -37,10 +41,23 @@ public class ProfileService {
         return ProfileResponse.from(profiles.save(profile));
     }
 
-    public void addPhoto(String email, String photoUrl) {
+    /** Checks the profile and photo limit before uploading, so rejected requests never reach Cloudinary. */
+    public ProfileResponse addPhoto(String email, MultipartFile photo) {
         Profile profile = profileFor(email);
-        profile.addPhoto(photoUrl);
-        profiles.save(profile);
+        if (profile.getPhotoUrls().size() >= MAX_PHOTOS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A profile can have at most " + MAX_PHOTOS + " photos");
+        }
+        profile.addPhoto(photoStorage.upload(photo));
+        return ProfileResponse.from(profiles.save(profile));
+    }
+
+    public ProfileResponse removePhoto(String email, String photoUrl) {
+        Profile profile = profileFor(email);
+        if (!profile.removePhoto(photoUrl)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Photo not found on this profile");
+        }
+        return ProfileResponse.from(profiles.save(profile));
     }
 
     private Profile profileFor(String email) {

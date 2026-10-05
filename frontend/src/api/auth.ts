@@ -1,56 +1,35 @@
-const API_BASE_URL = "http://localhost:8080";
+import type {
+  AuthResponse,
+  LoginForm,
+  MessageResponse,
+  RegisterRequest,
+} from "../types/auth";
+import { apiRequest } from "./client";
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface AuthResponse {
-  token: string;
-  email: string;
-}
-
-export interface RegisterRequest {
-  email: string;
-  password: string;
-}
-
-export interface RegisterResponse {
-  message: string;
-}
-
-export async function login(
-  credentials: LoginRequest
-): Promise<AuthResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+export function login(credentials: LoginForm) {
+  return apiRequest<AuthResponse>("/auth/login", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(credentials),
+    body: credentials,
   });
-
-  if (!response.ok) {
-    throw new Error("Login failed");
-  }
-
-  return response.json();
 }
 
-export async function register(
-  credentials: RegisterRequest
-): Promise<RegisterResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+export function register(request: RegisterRequest) {
+  return apiRequest<MessageResponse>("/auth/register", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(credentials),
+    body: request,
   });
+}
 
-  if (!response.ok) {
-    throw new Error("Registration failed");
-  }
+export function verifyEmail(token: string) {
+  return apiRequest<MessageResponse>(
+    `/auth/verify?token=${encodeURIComponent(token)}`,
+    { method: "POST" },
+  );
+}
 
-  return response.json();
+export function resendVerification(email: string) {
+  return apiRequest<MessageResponse>("/auth/resend-verification", {
+    method: "POST",
+    body: { email },
+  });
 }

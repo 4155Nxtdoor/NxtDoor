@@ -45,21 +45,24 @@ Not a feature week, purely foundation.
 - [x] Password hashing
 - [x] Email verification flow (send token, verify endpoint)
 - [x] Login endpoint issuing a JWT
-- [x] Backend deployment pipeline stood up
+- [ ] Backend deployment pipeline stood up — *deferred: the app is demoed locally, so no deploy target yet. CI builds the Docker image.*
 
 **Track B checklist**
 
-- [ ] App routing/shell
-- [ ] Signup and login pages wired to endpoints as Track A ships them mid-week
-- [ ] Global auth state (store JWT, protected route wrapper)
-- [ ] Base design system components (button, input, card) in plain CSS
-- [ ] Frontend deployment pipeline stood up
+- [x] App routing/shell
+- [x] Signup and login pages wired to endpoints as Track A ships them mid-week (plus the `/verify` page the email links to)
+- [x] Global auth state (store JWT, protected route wrapper)
+- [x] Base design system components (button, input, card) in plain CSS
+- [ ] Frontend deployment pipeline stood up — *deferred: the app is demoed locally. Frontend CI (lint, test, build) is in place.*
 
 **Track completion:** [x] Track A complete for Week 1  |  [ ] Track B complete for Week 1
 
 **Definition of done:** A user can sign up with a `@charlotte.edu` email, verify it, and log in — end to end, deployed.
 
-**Decisions to lock in before this week is done:** JWT payload shape and token expiration policy; exact wording/format of the verification email; what error the frontend shows for an unverified or non-`@charlotte.edu` login attempt.
+**JWT shape + expiration policy (see `API_CONTRACT.md`):**
+- JWT: HS256, `sub` = email, expires 24h after login; the frontend keeps it in `localStorage` and signs out on expiry or any `401`.
+- Verification email: sent via Gmail SMTP from `nxtdoor.onboarding@gmail.com`, subject "Verify your NxtDoor account", links to the frontend's `/verify?token=…`, token valid 24h, and users can request a new one. If sending fails, the link is written to the backend log.
+- Login errors: non-`@charlotte.edu` → "A @charlotte.edu email is required" (also checked client-side); wrong password → "Incorrect email or password"; unverified → "Please verify your email before logging in" plus a "Resend verification email" button.
 
 ---
 
@@ -81,7 +84,8 @@ Not a feature week, purely foundation.
 
 **Definition of done:** A logged-in user can create/edit a profile with at least one photo, and it persists and displays correctly after refresh.
 
-**Decisions to lock in before this week is done:** max photo count/size per profile; required vs. optional profile fields; how interest tags are represented (free text vs. a fixed tag list) and who's responsible for testing the upload flow end-to-end together, since it's the piece most likely to cause cross-track friction.
+**Backend defaults:** 6 photos max, 10 MB each, kept in upload order (first = main photo), deletable; `name` required, `bio` and interests optional; interests are free text, up to 10 tags of up to 50 characters, deduplicated ignoring case. See `API_CONTRACT.md`.
+
 
 ---
 
