@@ -28,7 +28,9 @@ Copy-Item .env.example .env
 mvn clean test -Dspring.profiles.active=test
 ```
 
-The test profile uses `TEST_DATABASE_URL` exclusively. The application fails
+The test profile uses `TEST_DATABASE_URL` exclusively. To run the tests
+against a different database without editing `.env`, set the variable in your
+shell (OS environment variables take priority over `.env`). The application fails
 fast if `DATABASE_URL` and `TEST_DATABASE_URL` are missing or equal. Integration
 tests clear the test database tables after each test; never point
 `TEST_DATABASE_URL` at the production database.
@@ -98,18 +100,29 @@ Implemented backend routes include:
 
 - `POST /api/auth/register`
 - `POST /api/auth/verify?token=...`
+- `POST /api/auth/resend-verification`
 - `POST /api/auth/login`
 - `GET /api/profile`
 - `PUT /api/profile`
 - `POST /api/profile/photos`
+- `DELETE /api/profile/photos?url=...`
 
-Profile routes require a JWT returned by login. Profile photos use Cloudinary.
-Verification email delivery is currently represented by a service stub that
-logs the token; a transactional email provider still needs to be connected.
+Request/response shapes, validation rules, and error format are in
+[`docs/API_CONTRACT.md`](docs/API_CONTRACT.md). Profile routes require a JWT
+returned by login. Profile photos use Cloudinary.
+
+Verification emails are sent over Gmail SMTP from
+`nxtdoor.onboarding@gmail.com` (`MAIL_USERNAME`). `MAIL_PASSWORD` must be a
+Google app password: turn on 2-Step Verification for that account, then create
+one under Google Account > Security > App passwords. The normal account password
+won't work. Emails may land in spam. If `MAIL_PASSWORD` is blank or a send
+fails, the backend logs the verification link instead. Copy that link from the
+log into the browser to verify.
 
 ## CI
 
-GitHub Actions runs the backend JUnit suite against `TEST_DATABASE_URL`, checks
+GitHub Actions runs the frontend lint, Vitest suite, and build on frontend
+changes. It also runs the backend JUnit suite against `TEST_DATABASE_URL`, checks
 that production and test database URLs differ, and builds the backend Docker
 image. Configure `DATABASE_URL`, `TEST_DATABASE_URL`, and `JWT_SECRET` as
 repository secrets before enabling the workflow on GitHub.

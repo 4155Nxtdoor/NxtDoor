@@ -3,6 +3,7 @@ package com.nxtdoor.controller;
 import com.nxtdoor.dto.AuthResponse;
 import com.nxtdoor.dto.LoginRequest;
 import com.nxtdoor.dto.RegisterRequest;
+import com.nxtdoor.dto.ResendVerificationRequest;
 import com.nxtdoor.service.AuthService;
 import jakarta.validation.Valid;
 import java.util.Map;
@@ -35,6 +36,12 @@ public class AuthController {
     public Map<String, String> verify(@RequestParam String token) {
         authService.verify(token);
         return Map.of("message", "Email verified");
+    }
+
+    @PostMapping("/resend-verification")
+    public Map<String, String> resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
+        authService.resendVerification(request.email());
+        return Map.of("message", "If that account still needs verifying, a new link has been sent");
     }
 
     @PostMapping("/login")

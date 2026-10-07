@@ -11,9 +11,29 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  mail:
+    # Gmail SMTP. MAIL_PASSWORD must be a Google app password, not the account password.
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+  servlet:
+    multipart:
+      # Cloudinary's free tier rejects images over 10 MB.
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 server:
   port: ${PORT:8080}
+  error:
+    # Lets the frontend show the reason given in ResponseStatusException.
+    include-message: always
 
 nxtdoor:
   environment: ${ENVIRONMENT:debug}
@@ -26,3 +46,5 @@ nxtdoor:
     cloud-name: ${CLOUDINARY_CLOUD_NAME:}
     api-key: ${CLOUDINARY_API_KEY:}
     api-secret: ${CLOUDINARY_API_SECRET:}
+  email:
+    from: ${EMAIL_FROM:NxtDoor <nxtdoor.onboarding@gmail.com>}

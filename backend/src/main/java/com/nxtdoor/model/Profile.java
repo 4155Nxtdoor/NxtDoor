@@ -9,8 +9,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,6 +40,7 @@ public class Profile {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "profile_photos", joinColumns = @JoinColumn(name = "profile_id"))
+    @OrderColumn(name = "photo_order")
     @Column(name = "photo_url", nullable = false, length = 2048)
     private List<String> photoUrls = new ArrayList<>();
 
@@ -48,7 +51,7 @@ public class Profile {
         this.userId = userId;
         this.name = name;
         this.bio = bio;
-        this.interests = interests == null ? new ArrayList<>() : new ArrayList<>(interests);
+        this.interests = cleanInterests(interests);
     }
 
     public UUID getId() { return id; }
@@ -60,7 +63,21 @@ public class Profile {
     public void update(String name, String bio, List<String> interests) {
         this.name = name;
         this.bio = bio;
-        this.interests = interests == null ? new ArrayList<>() : new ArrayList<>(interests);
+        this.interests = cleanInterests(interests);
     }
     public void addPhoto(String photoUrl) { this.photoUrls.add(photoUrl); }
+    public boolean removePhoto(String photoUrl) { return this.photoUrls.remove(photoUrl); }
+
+    /** Trims tags and drops blanks and case-insensitive duplicates, which the table's key rejects. */
+    private static List<String> cleanInterests(List<String> interests) {
+        var unique = new LinkedHashMap<String, String>();
+        if (interests != null) {
+            for (String interest : interests) {
+                if (interest != null && !interest.isBlank()) {
+                    unique.putIfAbsent(interest.trim().toLowerCase(), interest.trim());
+                }
+            }
+        }
+        return new ArrayList<>(unique.values());
+    }
 }

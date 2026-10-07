@@ -7,5 +7,5 @@ import java.util.List;
 public record ProfileRequest(
         @NotBlank @Size(max = 100) String name,
         @Size(max = 500) String bio,
-        List<@Size(max = 50) String> interests) {
+        @Size(max = 10) List<@NotBlank @Size(max = 50) String> interests) {
 }

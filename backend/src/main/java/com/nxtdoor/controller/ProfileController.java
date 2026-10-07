@@ -2,17 +2,17 @@ package com.nxtdoor.controller;
 
 import com.nxtdoor.dto.ProfileRequest;
 import com.nxtdoor.dto.ProfileResponse;
-import com.nxtdoor.service.PhotoStorageService;
 import com.nxtdoor.service.ProfileService;
 import jakarta.validation.Valid;
-import java.io.IOException;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,11 +22,9 @@ import org.springframework.web.multipart.MultipartFile;
 public class ProfileController {
 
     private final ProfileService profileService;
-    private final PhotoStorageService photoStorage;
 
-    public ProfileController(ProfileService profileService, PhotoStorageService photoStorage) {
+    public ProfileController(ProfileService profileService) {
         this.profileService = profileService;
-        this.photoStorage = photoStorage;
     }
 
     @GetMapping
@@ -40,9 +38,12 @@ public class ProfileController {
     }
 
     @PostMapping(value = "/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ProfileResponse uploadPhoto(Authentication authentication, @RequestPart MultipartFile photo)
-            throws IOException {
-        profileService.addPhoto(authentication.getName(), photoStorage.upload(photo));
-        return profileService.get(authentication.getName());
+    public ProfileResponse uploadPhoto(Authentication authentication, @RequestPart MultipartFile photo) {
+        return profileService.addPhoto(authentication.getName(), photo);
+    }
+
+    @DeleteMapping("/photos")
+    public ProfileResponse deletePhoto(Authentication authentication, @RequestParam String url) {
+        return profileService.removePhoto(authentication.getName(), url);
     }
 }

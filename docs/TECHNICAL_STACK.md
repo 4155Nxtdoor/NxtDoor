@@ -23,7 +23,7 @@ This document lists every major technology choice for the project, along with th
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Language | **Java 25 (LTS)** | Team's chosen language. |
+| Language | **Java 21 (LTS)** | Team's chosen language. Java 25 was tried and rolled back for Maven/dependency compatibility. |
 | Framework | **Spring Boot 3.x** | Heavier than strictly necessary for this scope, but the offers plenty of the necessary tools to get this working. |
 | Build tool | **Maven** | Slightly more common in practice than Gradle and has more copy-pasteable Spring Initializr defaults. |
 | Web layer | **Spring Web (MVC)** | Standard REST controllers. |

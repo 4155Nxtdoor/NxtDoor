@@ -1,88 +1,90 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { login } from "../api/auth";
+import { ApiError } from "../api/client";
+import { Alert } from "../components/Alert";
+import { AuthLayout } from "../components/AuthLayout";
+import { Button } from "../components/Button";
+import { ResendVerification } from "../components/ResendVerification";
+import { TextField } from "../components/TextField";
+import { useAuth } from "../hooks/useAuth";
+import { loginSchema, type LoginForm } from "../types/auth";
 
 function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
+  const { signIn } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo =
+    (location.state as { from?: { pathname: string } } | null)?.from
+      ?.pathname ?? "/";
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const form = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
+  const { errors } = form.formState;
 
-    try {
-      const response = await login({
-        email,
-        password,
-      });
-
-      console.log("Login successful:", response);
-    } catch (error) {
-      console.error("Login failed:", error);
-    }
-  };
+  const loginMutation = useMutation({
+    mutationFn: login,
+    onSuccess: (auth) => {
+      signIn(auth);
+      navigate(redirectTo, { replace: true });
+    },
+  });
+  // The backend answers 403 only for a correct password on an unverified account.
+  const needsVerification =
+    loginMutation.error instanceof ApiError &&
+    loginMutation.error.status === 403;
 
   return (
-    <main className="login-page">
-      <section className="login-card">
-        <div className="brand">
-          <h1>NxtDoor</h1>
-          <p>Find your people at UNC Charlotte.</p>
-        </div>
+    <AuthLayout
+      title="Welcome back!"
+      subtitle="Log in to connect with people on campus."
+    >
+      <form
+        noValidate
+        onSubmit={form.handleSubmit((values) => loginMutation.mutate(values))}
+      >
+        <TextField
+          label="UNCC Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@charlotte.edu"
+          error={errors.email?.message}
+          {...form.register("email")}
+        />
+        <TextField
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          error={errors.password?.message}
+          {...form.register("password")}
+        />
 
-        <div className="login-content">
-          <h2>Welcome Back!</h2>
-          <p className="login-subtitle">
-            Log in to connect with people on campus.
-          </p>
+        {loginMutation.isError && (
+          <Alert tone="error">{loginMutation.error.message}</Alert>
+        )}
 
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="email">UNCC Email</label>
+        <Button
+          type="submit"
+          className="button--block"
+          loading={loginMutation.isPending}
+        >
+          Log In
+        </Button>
+      </form>
 
-              <input
-                id="email"
-                type="email"
-                placeholder="you@charlotte.edu"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-            </div>
+      {needsVerification && (
+        <ResendVerification email={loginMutation.variables?.email} />
+      )}
 
-            <div className="form-group">
-              <label htmlFor="password">Password</label>
-
-              <input
-                id="password"
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-              />
-            </div>
-
-            <button className="login-button" type="submit">
-              Log In
-            </button>
-          </form>
-
-          <div className="signup-prompt">
-            <span>Don't have an account?</span>
-
-            <button
-              className="signup-button"
-              type="button"
-              onClick={() => navigate("/signup")}
-            >
-              Sign Up
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
+      <p className="auth-card__switch">
+        Don&apos;t have an account? <Link to="/signup">Sign up</Link>
+      </p>
+    </AuthLayout>
   );
 }
 
