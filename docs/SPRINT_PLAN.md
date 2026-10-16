@@ -93,12 +93,12 @@ Not a feature week, purely foundation.
 
 **Track A checklist**
 
-- [ ] `Swipe` entity
-- [ ] `Match` entity
-- [ ] Candidate-discovery endpoint (returns one unswiped profile at a time, excluding self)
-- [ ] Swipe-submission endpoint
-- [ ] Match-creation logic (mutual "yes" → create `Match` row)
-- [ ] Matches-list endpoint
+- [x] `Swipe` entity
+- [x] `Match` entity
+- [x] Candidate-discovery endpoint (returns one unswiped profile at a time, excluding self)
+- [x] Swipe-submission endpoint
+- [x] Match-creation logic (mutual "yes" → create `Match` row)
+- [x] Matches-list endpoint
 
 **Track B checklist**
 
@@ -108,11 +108,17 @@ Not a feature week, purely foundation.
 - [ ] Matches list screen
 - [ ] Wiring to discovery/swipe/matches-list endpoints
 
-**Track completion:** [ ] Track A complete for Week 3  |  [ ] Track B complete for Week 3
+**Track completion:** [x] Track A complete for Week 3  |  [ ] Track B complete for Week 3
 
 **Definition of done:** Two test accounts can swipe on each other, see a match trigger, and see each other in their matches list. This is the heart of the demo — don't move on to Week 4 until it's solid, since messaging depends on matches existing.
 
 **Decisions to lock in before this week is done:** what determines candidate order (random is fine, but agree on it); what happens when a user runs out of candidates; whether match-creation logic has an automated test before merging (recommended, since it's the one piece of business logic that needs to be provably correct, not just look right in a demo).
+
+**Decided (see `API_CONTRACT.md`):**
+- Candidate order: random. Only verified users with a profile are shown, never yourself, and each person at most once.
+- Out of candidates: `GET /api/discover` returns `204 No Content`; the frontend shows a "That's all for now" screen (exact design is Track B's call).
+- Automated tests: yes. `SwipeAndMatchFlowTest` covers mutual yes → one match visible to both, no match unless both say yes, simultaneous "yes" swipes creating only one match, each profile shown once, random order, and swipe validation.
+- You need your own profile before discovering or swiping (`403` otherwise), so a match always has a profile to show.
 
 ---
 
