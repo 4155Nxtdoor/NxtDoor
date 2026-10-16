@@ -15,9 +15,9 @@ Every error response has the same shape. `message` is written for end users, so 
 |---|---|
 | 400 | Invalid input (`message` says which field and why) |
 | 401 | 🔒 route called without a valid, unexpired JWT: sign the user out |
-| 403 | Login with the right password on an unverified account |
+| 403 | Login with the right password on an unverified account, or discovering/swiping before creating a profile |
 | 404 | Resource doesn't exist (e.g. the user hasn't created a profile yet) |
-| 409 | Email already registered |
+| 409 | Email already registered, or already swiped on that profile |
 | 413 | Photo larger than 10 MB |
 | 502 | Photo storage (Cloudinary) failed: safe to retry |
 
@@ -65,3 +65,25 @@ All profile routes act on the signed-in user's own profile.
 - `interests`: up to 10 free-text tags, 1–50 characters each. Duplicates (ignoring case and surrounding spaces) are dropped and the first spelling is kept.
 - Photos: images only, up to 10 MB, up to 6 per profile. `photoUrls` keeps upload order, so `photoUrls[0]` is the main photo.
 - The profile must exist (`PUT /profile`) before photos can be uploaded, otherwise `404`.
+
+## Swiping and matches 🔒
+
+| Route | Body | Success |
+|---|---|---|
+| `GET /discover` | none | `200 Profile` (the next person to swipe on), or `204` with no body when there's nobody left |
+| `POST /swipes` | `{ targetUserId, liked }` | `201 SwipeResult` |
+| `GET /matches` | none | `200 Match[]`, newest first |
+
+```jsonc
+// SwipeResult — `match` is null unless this swipe completed a mutual "yes"
+{ "matched": true, "match": { "matchId": "uuid", "matchedAt": "2026-10-15T20:19:14Z", "profile": { /* Profile */ } } }
+
+// Match — `profile` is always the *other* person's
+{ "matchId": "uuid", "matchedAt": "2026-10-15T20:19:14Z", "profile": { /* Profile */ } }
+```
+
+- `targetUserId` is the `userId` from the discovered profile. `liked` is `true` for yes, `false` for no.
+- Discovery is random and only includes verified users who have a profile. It never returns yourself or anyone you've already swiped on, so each person is shown at most once.
+- You need your own profile before `GET /discover` or `POST /swipes` work, otherwise `403 "Create your profile before swiping"`.
+- Swipe errors: swiping on yourself → `400`; unknown or unverified user → `404`; swiping on the same person again → `409`.
+- When both users say yes, exactly one match is created, even if they swipe at the same moment. Show the "It's a Match!" moment when `matched` is `true`.

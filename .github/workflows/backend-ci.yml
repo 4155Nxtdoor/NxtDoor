@@ -11,6 +11,11 @@ on:
       - "backend/**"
       - ".github/workflows/backend-ci.yml"
 
+# Every run wipes the one shared test database, so runs must take turns.
+concurrency:
+  group: backend-test-database
+  cancel-in-progress: false
+
 jobs:
   backend:
     runs-on: ubuntu-latest

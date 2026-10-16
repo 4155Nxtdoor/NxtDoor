@@ -106,6 +106,9 @@ Implemented backend routes include:
 - `PUT /api/profile`
 - `POST /api/profile/photos`
 - `DELETE /api/profile/photos?url=...`
+- `GET /api/discover`
+- `POST /api/swipes`
+- `GET /api/matches`
 
 Request/response shapes, validation rules, and error format are in
 [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md). Profile routes require a JWT
