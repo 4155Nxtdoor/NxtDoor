@@ -16,7 +16,7 @@ Every error response has the same shape. `message` is written for end users, so 
 | 400 | Invalid input (`message` says which field and why) |
 | 401 | 🔒 route called without a valid, unexpired JWT: sign the user out |
 | 403 | Login with the right password on an unverified account, or discovering/swiping without a complete profile |
-| 404 | Resource doesn't exist (e.g. the user hasn't created a profile yet) |
+| 404 | Resource doesn't exist (e.g. the user hasn't created a profile yet, or a match you're not part of) |
 | 409 | Email already registered, or already swiped on that profile |
 | 413 | Photo larger than 10 MB |
 | 502 | Photo storage (Cloudinary) failed: safe to retry |
@@ -88,3 +88,26 @@ All profile routes act on the signed-in user's own profile.
 - You need your own complete profile before `GET /discover` or `POST /swipes` work, otherwise `403` with `"Create your profile before swiping"` (no profile) or `"Add at least one photo to your profile before swiping"` (no photo).
 - Swipe errors: swiping on yourself → `400`; unknown, unverified, or photo-less user → `404`; swiping on the same person again → `409`.
 - When both users say yes, exactly one match is created, even if they swipe at the same moment. Show the "It's a Match!" moment when `matched` is `true`.
+
+## Messages 🔒
+
+| Route | Body | Success |
+|---|---|---|
+| `GET /matches/{matchId}/messages` | none | `200 Message[]`, the full conversation, oldest first |
+| `POST /matches/{matchId}/messages` | `{ body }` | `201 Message` |
+
+```json
+{
+  "id": "uuid",
+  "matchId": "uuid",
+  "senderId": "uuid",
+  "body": "Want to go climbing Saturday?",
+  "sentAt": "2026-10-18T01:52:04Z",
+  "mine": true
+}
+```
+
+- `matchId` comes from `GET /matches`. `mine` is `true` for messages the signed-in user sent, for aligning chat bubbles.
+- While a chat is open, poll `GET /matches/{matchId}/messages` every **3 seconds** (`refetchInterval: 3000`). There's no pagination: each poll returns the whole conversation.
+- `body` is 1–1000 characters. Surrounding whitespace is trimmed; a blank message → `400`.
+- Only the two users in the match can read or send. Anyone else, or an unknown match → `404 "Match not found"`.

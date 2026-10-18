@@ -34,6 +34,10 @@ public class Match {
     public Instant getCreatedAt() { return createdAt; }
 
 
+    public boolean involves(UUID userId) {
+        return userOneId.equals(userId) || userTwoId.equals(userId);
+    }
+
     /** The user in this match who isn't {@code userId}. */
     public UUID otherUser(UUID userId) {
         return userOneId.equals(userId) ? userTwoId : userOneId;
