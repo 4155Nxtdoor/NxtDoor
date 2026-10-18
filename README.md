@@ -109,6 +109,8 @@ Implemented backend routes include:
 - `GET /api/discover`
 - `POST /api/swipes`
 - `GET /api/matches`
+- `GET /api/matches/{matchId}/messages`
+- `POST /api/matches/{matchId}/messages`
 
 Request/response shapes, validation rules, and error format are in
 [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md). Profile routes require a JWT
