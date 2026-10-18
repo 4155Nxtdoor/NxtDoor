@@ -15,7 +15,8 @@ public interface ProfileRepository extends JpaRepository<Profile, UUID> {
     List<Profile> findByUserIdIn(Collection<UUID> userIds);
 
     /**
-     * A random profile the user hasn't swiped on yet: verified accounts only, never their own.
+     * A random profile the user hasn't swiped on yet: verified accounts with at least one photo
+     * (a complete profile), never their own.
      * Random order is the team's agreed candidate ordering for now.
      */
     @Query(value = """
@@ -23,6 +24,7 @@ public interface ProfileRepository extends JpaRepository<Profile, UUID> {
             JOIN users u ON u.id = p.user_id
             WHERE u.email_verified
               AND p.user_id <> :userId
+              AND EXISTS (SELECT 1 FROM profile_photos ph WHERE ph.profile_id = p.id)
               AND NOT EXISTS (
                   SELECT 1 FROM swipes s WHERE s.swiper_id = :userId AND s.target_id = p.user_id)
             ORDER BY random()

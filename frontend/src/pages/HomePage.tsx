@@ -10,14 +10,11 @@ function HomePage() {
       <h1>You&apos;re in!</h1>
 
       <p>
-        Signed in as <strong>{email}</strong>. Set up your profile
-        to help other students get to know you.
+        Signed in as <strong>{email}</strong>. Set up your profile to help other
+        students get to know you.
       </p>
 
-      <Link
-        to="/profile"
-        className="button button--primary home-profile-link"
-      >
+      <Link to="/profile" className="button button--primary home-profile-link">
         Create or edit your profile
       </Link>
     </Card>

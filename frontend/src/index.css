@@ -333,7 +333,6 @@ a {
   }
 }
 
-
 /* Profile form fields and page width */
 
 .field textarea {
@@ -424,7 +423,7 @@ a {
   min-width: 0;
 }
 
-.profile-page__editor .card>h2 {
+.profile-page__editor .card > h2 {
   margin-top: 0;
 }
 
@@ -432,7 +431,7 @@ a {
   min-width: 0;
 }
 
-.profile-page__preview>h2 {
+.profile-page__preview > h2 {
   margin: 0 0 var(--space-2);
 }
 

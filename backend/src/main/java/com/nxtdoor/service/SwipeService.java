@@ -56,6 +56,7 @@ public class SwipeService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't swipe on yourself");
         }
         Profile target = profiles.findByUserId(targetId)
+                .filter(SwipeService::isComplete)
                 .filter(profile -> users.findById(targetId).map(User::isEmailVerified).orElse(false))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
         if (swipes.existsBySwiperIdAndTargetId(me.getId(), targetId)) {
@@ -93,13 +94,22 @@ public class SwipeService {
                 .toList();
     }
 
-    /** Swiping needs a profile, so the other person has something to see if it's a match. */
+    /** Swiping needs a complete profile, so the other person has something to see if it's a match. */
     private User userWithProfile(String email) {
         User me = userFor(email);
-        if (profiles.findByUserId(me.getId()).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Create your profile before swiping");
+        Profile mine = profiles.findByUserId(me.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Create your profile before swiping"));
+        if (!isComplete(mine)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Add at least one photo to your profile before swiping");
         }
         return me;
+    }
+
+    /** Matches the frontend's "Profile ready" rule: a profile counts once it has a photo. */
+    private static boolean isComplete(Profile profile) {
+        return !profile.getPhotoUrls().isEmpty();
     }
 
     private User userFor(String email) {

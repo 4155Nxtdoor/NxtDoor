@@ -76,11 +76,11 @@ Not a feature week, purely foundation.
 
 **Track B checklist**
 
-- [ ] Profile creation/edit form (React Hook Form + Zod)
-- [ ] Photo upload UI
-- [ ] Profile view component (reused later for swipe cards)
+- [x] Profile creation/edit form (React Hook Form + Zod)
+- [x] Photo upload UI
+- [x] Profile view component (reused later for swipe cards) — `ProfileCard`
 
-**Track completion:** [x] Track A complete for Week 2  |  [ ] Track B complete for Week 2
+**Track completion:** [x] Track A complete for Week 2  |  [x] Track B complete for Week 2
 
 **Definition of done:** A logged-in user can create/edit a profile with at least one photo, and it persists and displays correctly after refresh.
 
@@ -115,10 +115,10 @@ Not a feature week, purely foundation.
 **Decisions to lock in before this week is done:** what determines candidate order (random is fine, but agree on it); what happens when a user runs out of candidates; whether match-creation logic has an automated test before merging (recommended, since it's the one piece of business logic that needs to be provably correct, not just look right in a demo).
 
 **Decided (see `API_CONTRACT.md`):**
-- Candidate order: random. Only verified users with a profile are shown, never yourself, and each person at most once.
+- Candidate order: random. Only verified users with a complete profile (at least one photo) are shown, never yourself, and each person at most once.
 - Out of candidates: `GET /api/discover` returns `204 No Content`; the frontend shows a "That's all for now" screen (exact design is Track B's call).
 - Automated tests: yes. `SwipeAndMatchFlowTest` covers mutual yes → one match visible to both, no match unless both say yes, simultaneous "yes" swipes creating only one match, each profile shown once, random order, and swipe validation.
-- You need your own profile before discovering or swiping (`403` otherwise), so a match always has a profile to show.
+- You need your own complete profile (with at least one photo) before discovering or swiping (`403` otherwise), so a match always has a profile to show.
 
 ---
 
