@@ -15,7 +15,7 @@ Every error response has the same shape. `message` is written for end users, so 
 |---|---|
 | 400 | Invalid input (`message` says which field and why) |
 | 401 | 🔒 route called without a valid, unexpired JWT: sign the user out |
-| 403 | Login with the right password on an unverified account, or discovering/swiping before creating a profile |
+| 403 | Login with the right password on an unverified account, or discovering/swiping without a complete profile |
 | 404 | Resource doesn't exist (e.g. the user hasn't created a profile yet) |
 | 409 | Email already registered, or already swiped on that profile |
 | 413 | Photo larger than 10 MB |
@@ -83,7 +83,8 @@ All profile routes act on the signed-in user's own profile.
 ```
 
 - `targetUserId` is the `userId` from the discovered profile. `liked` is `true` for yes, `false` for no.
-- Discovery is random and only includes verified users who have a profile. It never returns yourself or anyone you've already swiped on, so each person is shown at most once.
-- You need your own profile before `GET /discover` or `POST /swipes` work, otherwise `403 "Create your profile before swiping"`.
-- Swipe errors: swiping on yourself → `400`; unknown or unverified user → `404`; swiping on the same person again → `409`.
+- A profile is **complete** once it has at least one photo (the same rule as the profile page's "Profile ready" badge).
+- Discovery is random and only includes verified users with a complete profile. It never returns yourself or anyone you've already swiped on, so each person is shown at most once.
+- You need your own complete profile before `GET /discover` or `POST /swipes` work, otherwise `403` with `"Create your profile before swiping"` (no profile) or `"Add at least one photo to your profile before swiping"` (no photo).
+- Swipe errors: swiping on yourself → `400`; unknown, unverified, or photo-less user → `404`; swiping on the same person again → `409`.
 - When both users say yes, exactly one match is created, even if they swipe at the same moment. Show the "It's a Match!" moment when `matched` is `true`.

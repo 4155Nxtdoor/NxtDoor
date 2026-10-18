@@ -128,6 +128,7 @@ class SwipeAndMatchFlowTest extends NxtDoorIntegrationTest {
         Set<UUID> others = Set.of(account("blake").id(), account("casey").id(), account("drew").id());
         unverifiedAccountWithProfile("unverified");
         users.save(verifiedUser("no-profile"));
+        accountWithoutPhoto("no-photo");
 
         Set<UUID> seen = new HashSet<>();
         for (int i = 0; i < others.size(); i++) {
@@ -174,6 +175,8 @@ class SwipeAndMatchFlowTest extends NxtDoorIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Profile not found"));
         swipe(alex, unverifiedAccountWithProfile("unverified"), true)
                 .andExpect(status().isNotFound());
+        swipe(alex, accountWithoutPhoto("no-photo"), true)
+                .andExpect(status().isNotFound());
 
         swipe(alex, blake, true).andExpect(status().isCreated());
         swipe(alex, blake, false)
@@ -187,7 +190,7 @@ class SwipeAndMatchFlowTest extends NxtDoorIntegrationTest {
     }
 
     @Test
-    void swipingRequiresYourOwnProfileAndALogin() throws Exception {
+    void swipingRequiresACompleteProfileAndALogin() throws Exception {
         User noProfile = users.save(verifiedUser("no-profile"));
         String auth = "Bearer " + jwtService.issue(noProfile.getEmail());
 
@@ -202,6 +205,13 @@ class SwipeAndMatchFlowTest extends NxtDoorIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
 
+        Account noPhoto = accountWithoutPhoto("no-photo");
+        mvc.perform(get("/api/discover").header("Authorization", noPhoto.auth()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Add at least one photo to your profile before swiping"));
+        swipe(noPhoto, account("drew"), true)
+                .andExpect(status().isForbidden());
+
         for (String path : List.of("/api/discover", "/api/matches")) {
             mvc.perform(get(path)).andExpect(status().isUnauthorized());
         }
@@ -212,14 +222,27 @@ class SwipeAndMatchFlowTest extends NxtDoorIntegrationTest {
 
     private Account account(String name) {
         User user = users.save(verifiedUser(name));
-        profiles.save(new Profile(user.getId(), name, null, List.of()));
+        profiles.save(profileWithPhoto(user.getId(), name));
         return new Account(user.getId(), name, "Bearer " + jwtService.issue(user.getEmail()));
     }
 
     private UUID unverifiedAccountWithProfile(String name) {
         User user = users.save(new User(name + "@charlotte.edu", "unused-hash"));
-        profiles.save(new Profile(user.getId(), name, null, List.of()));
+        profiles.save(profileWithPhoto(user.getId(), name));
         return user.getId();
+    }
+
+    /** A verified user whose profile has no photos yet, i.e. an incomplete profile. */
+    private Account accountWithoutPhoto(String name) {
+        User user = users.save(verifiedUser(name));
+        profiles.save(new Profile(user.getId(), name, null, List.of()));
+        return new Account(user.getId(), name, "Bearer " + jwtService.issue(user.getEmail()));
+    }
+
+    private Profile profileWithPhoto(UUID userId, String name) {
+        Profile profile = new Profile(userId, name, null, List.of());
+        profile.addPhoto("https://img/" + name + ".jpg");
+        return profile;
     }
 
     private User verifiedUser(String name) {
