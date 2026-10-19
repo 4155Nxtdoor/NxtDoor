@@ -126,9 +126,9 @@ Not a feature week, purely foundation.
 
 **Track A checklist**
 
-- [ ] `Message` entity (linked to a `Match`)
-- [ ] Send-message endpoint
-- [ ] Fetch-messages-by-match endpoint (paginated or not — see decision below)
+- [x] `Message` entity (linked to a `Match`)
+- [x] Send-message endpoint
+- [x] Fetch-messages-by-match endpoint (paginated or not — see decision below)
 
 **Track B checklist**
 
@@ -136,11 +136,17 @@ Not a feature week, purely foundation.
 - [ ] Message list + send box
 - [ ] Polling wired to the fetch-messages endpoint (see `TECHNICAL_STACK.md` section 2a for the recommended polling approach over WebSockets)
 
-**Track completion:** [ ] Track A complete for Week 4  |  [ ] Track B complete for Week 4
+**Track completion:** [x] Track A complete for Week 4  |  [ ] Track B complete for Week 4
 
 **Definition of done:** Two matched test accounts can exchange messages and see each other's messages appear within the polling interval, both locally and on the deployed environment.
 
 **Decisions to lock in before this week is done:** polling interval (recommend starting at 3-5 seconds); whether message history is paginated or loaded in full per match; what happens if a message is sent to a match that's since been removed (only relevant if un-match, a stretch goal, gets built).
+
+**Decided (see `API_CONTRACT.md`):**
+- Polling interval: 3 seconds while a chat is open (TanStack Query `refetchInterval: 3000`).
+- History: not paginated. Each poll loads the full conversation, oldest first; conversations are small at class scale.
+- Removed matches: only the two users in an existing match can read or send. Anyone else, or a match that doesn't exist (including one deleted later by un-match), gets `404 "Match not found"`.
+- Messages: 1–1000 characters, trimmed. `MessagingFlowTest` covers sending, ordering, separate conversations, the participants-only rule, and validation.
 
 ---
 
