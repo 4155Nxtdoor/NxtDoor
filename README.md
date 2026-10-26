@@ -42,6 +42,29 @@ cd backend
 mvn spring-boot:run
 ```
 
+### Demo data
+
+Start the backend with the `seed` profile to fill the database with 15 demo
+students for manual testing and the class demo:
+
+```powershell
+cd backend
+mvn spring-boot:run "-Dspring-boot.run.profiles=seed"
+# or, against the test database: "-Dspring-boot.run.profiles=test,seed"
+```
+
+Every demo account is `demo.<name>@charlotte.edu` with the password
+`nxtdoor-demo`. Log in as `demo.jane@charlotte.edu` for the demo storyline:
+
+- Jane already has two matches with chat history (Maria and Alex).
+- Chris, Jordan, and Riley have already liked Jane, so swiping yes on any of
+  them shows "It's a Match!" straight away.
+- Everyone else is in Jane's swipe deck. Sam and Taylor have a match of their own.
+
+Each run deletes the previous demo accounts first (everything else they own
+cascades), so re-running resets the demo. Real accounts are never touched.
+Without the `seed` profile, nothing is seeded.
+
 Flyway applies pending migrations automatically at startup. The production
 database is selected by the default profile; use the `test` profile for tests
 or isolated local API runs.
