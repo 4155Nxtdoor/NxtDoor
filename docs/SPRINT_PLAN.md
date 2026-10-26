@@ -153,7 +153,7 @@ Not a feature week, purely foundation.
 ## Week 5 — Polish, QA, Demo Prep (all hands)
 
 - [ ] Cross-browser/cross-device pass on all core flows, including chat.
-- [ ] Seed script for realistic-looking demo data (several fake profiles with varied interests/photos, and a couple of pre-existing matches with sample chat history) so the live demo doesn't rely on typing everything in front of the class.
+- [x] Seed script for realistic-looking demo data (several fake profiles with varied interests/photos, and a couple of pre-existing matches with sample chat history) so the live demo doesn't rely on typing everything in front of the class.
 - [ ] Fix whatever issues turn up in a full internal walkthrough of the app as if it were the real demo.
 - [ ] Security sanity check: confirm every non-public endpoint actually requires a valid JWT, and that messages can only be read/sent by the two users on that match.
 - [ ] Basic error states (failed login, no more candidates to swipe, message failed to send, etc.) — don't let the demo hit a raw stack trace.
