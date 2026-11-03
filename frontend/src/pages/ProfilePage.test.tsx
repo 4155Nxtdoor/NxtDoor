@@ -50,7 +50,9 @@ describe("profile page", () => {
     renderApp("/profile");
 
     expect(
-      await screen.findByRole("heading", {name: "Build your NxtDoor profile",}),
+      await screen.findByRole("heading", {
+        name: "Build your NxtDoor profile",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Save your details above to unlock photo uploads."),
@@ -140,7 +142,9 @@ describe("profile page", () => {
     expect(screen.getByText("Selected: me.jpg")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Upload photo" }));
 
-    expect(await screen.findByText("Photo uploaded successfully! 📸")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Photo uploaded successfully! 📸"),
+    ).toBeInTheDocument();
     const [url, init] = call(fetchMock, 1);
     expect(url).toMatch(/\/api\/profile\/photos$/);
     expect(init.method).toBe("POST");

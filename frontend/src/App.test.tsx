@@ -23,7 +23,7 @@ describe("routing", () => {
     ).toBeInTheDocument();
   });
 
-  it("restores a stored, unexpired session", async() => {
+  it("restores a stored, unexpired session", async () => {
     localStorage.setItem(
       "nxtdoor.auth",
       JSON.stringify({ token: fakeJwt(), email: "student@charlotte.edu" }),
