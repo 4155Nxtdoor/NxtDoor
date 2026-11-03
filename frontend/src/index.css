@@ -1,28 +1,46 @@
 /* ---- Design tokens: reuse these instead of hard-coding colors/sizes ---- */
 
-:root {
-  --color-primary: #16a34a;
-  --color-primary-hover: #15803d;
-  --color-primary-strong: #166534;
-  --color-primary-ring: rgba(22, 163, 74, 0.12);
-  --color-text: #1f2937;
-  --color-heading: #111827;
-  --color-label: #374151;
-  --color-muted: #6b7280;
-  --color-border: #d1d5db;
-  --color-surface: #ffffff;
-  --color-background: #f4f7f5;
-  --color-error: #b91c1c;
-  --color-error-bg: #fef2f2;
-  --color-error-border: #fecaca;
-  --color-success-bg: #f0fdf4;
-  --color-success-border: #bbf7d0;
-  --color-info-bg: #eff6ff;
-  --color-info-border: #bfdbfe;
 
-  --radius-sm: 10px;
-  --radius-lg: 20px;
-  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.08);
+:root {
+  /* NxtDoor Brand Colors */
+  --color-primary: #78B99A;
+  --color-primary-hover: #5E9F80;
+  --color-primary-strong: #174D38;
+  --color-primary-ring: rgba(120, 185, 154, 0.2);
+
+  /* Text */
+  --color-text: #34443A;
+  --color-heading: #174D38;
+  --color-label: #34443A;
+  --color-muted: #849087;
+
+  /* Backgrounds */
+  --color-background: #F7F5EC;
+  --color-surface: #FFFFFF;
+
+  /* Borders */
+  --color-border: #E5EAE3;
+
+  /* Feedback */
+  --color-error: #B91C1C;
+  --color-error-bg: #FEF2F2;
+  --color-error-border: #FECACA;
+  --color-success-bg: #EAF5ED;
+  --color-success-border: #C5E2CE;
+  --color-info-bg: #EFF6F1;
+  --color-info-border: #D1E5D7;
+
+  /* Accent */
+  --color-peach: #F2B9A8;
+
+  /* Rounded Corners */
+  --radius-sm: 12px;
+  --radius-lg: 22px;
+
+  /* Shadows */
+  --shadow-card: 0 8px 28px rgba(23, 77, 56, 0.07);
+
+  /* Spacing */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -31,21 +49,26 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   color: var(--color-text);
   background: var(--color-background);
 }
 
+
 * {
   box-sizing: border-box;
 }
+
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
   background: var(--color-background);
+  color: var(--color-text);
+  font-family: Inter, "Segoe UI", sans-serif;
 }
+
 
 button,
 input,
@@ -294,6 +317,17 @@ a {
   padding: var(--space-3) var(--space-6);
   background: var(--color-surface);
   box-shadow: 0 1px 0 var(--color-border);
+}
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.app-nav__link {
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 8px 4px;
 }
 
 .app-header__brand {
@@ -615,3 +649,701 @@ a {
     gap: var(--space-2);
   }
 }
+
+/* ---- NxtDoor Authentication Redesign ---- */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 6%;
+  background:
+    radial-gradient(circle at 10% 10%, #e2f0e5, transparent 40%),
+    var(--color-background);
+}
+
+.auth-layout {
+  width: 100%;
+  max-width: 1150px;
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  align-items: center;
+  gap: 70px;
+}
+
+.auth-welcome {
+  color: var(--color-primary-strong);
+}
+
+.auth-welcome__content {
+  max-width: 500px;
+}
+
+.auth-logo {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: var(--color-primary-strong);
+  color: white;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 30px;
+}
+
+.auth-eyebrow {
+  color: var(--color-primary-hover);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.auth-welcome h1 {
+  font-size: clamp(42px, 5vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin: 18px 0;
+  color: var(--color-primary-strong);
+}
+
+.auth-welcome h1 span {
+  color: var(--color-primary-hover);
+}
+
+.auth-welcome__description {
+  max-width: 400px;
+  color: var(--color-muted);
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.auth-welcome__art {
+  height: 175px;
+  max-width: 390px;
+  position: relative;
+  margin-top: 25px;
+}
+
+.art-circle {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 27px;
+  box-shadow: 0 8px 22px rgba(23, 77, 56, 0.09);
+}
+
+.art-circle--one {
+  background: #dceee1;
+  top: 15px;
+  left: 20px;
+}
+
+.art-circle--two {
+  background: #f2b9a8;
+  top: 65px;
+  left: 115px;
+}
+
+.art-circle--three {
+  background: #f5e8bd;
+  top: 5px;
+  left: 235px;
+}
+
+.art-circle--four {
+  background: #dceee1;
+  top: 95px;
+  left: 300px;
+}
+
+.art-center {
+  position: absolute;
+  width: 95px;
+  height: 95px;
+  top: 30px;
+  left: 165px;
+  display: grid;
+  place-items: center;
+  border-radius: 30px;
+  transform: rotate(-8deg);
+  background: var(--color-primary-strong);
+  color: white;
+  font-size: 42px;
+  font-weight: 800;
+  box-shadow: 0 12px 25px rgba(23, 77, 56, 0.18);
+}
+
+.auth-welcome__footer {
+  color: var(--color-primary-strong);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px;
+  border: 1px solid rgba(229, 234, 227, 0.8);
+}
+
+@media (max-width: 850px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    gap: 30px;
+  }
+
+  .auth-welcome__content {
+    text-align: center;
+    margin: 0 auto;
+  }
+
+  .auth-logo {
+    margin: 0 auto 15px;
+  }
+
+  .auth-welcome h1 {
+    font-size: 38px;
+  }
+
+  .auth-welcome__description {
+    margin: 0 auto;
+  }
+
+  .auth-welcome__art {
+    display: none;
+  }
+
+  .auth-welcome__footer {
+    display: none;
+  }
+
+  .auth-card {
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 25px 16px;
+  }
+
+  .auth-card {
+    padding: 28px 22px;
+  }
+
+  .auth-welcome h1 {
+    font-size: 34px;
+  }
+}
+
+
+/* ---- NxtDoor Home Dashboard ---- */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+}
+
+.dashboard-welcome {
+  min-height: 190px;
+  padding: 35px 40px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #e3f1e6, #f5eee0);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+}
+
+.dashboard-welcome h1 {
+  color: var(--color-primary-strong);
+  font-size: 36px;
+  margin: 10px 0;
+}
+
+.dashboard-welcome p {
+  color: var(--color-muted);
+  max-width: 500px;
+  line-height: 1.6;
+}
+
+.dashboard-eyebrow {
+  color: var(--color-primary-hover) !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.dashboard-welcome__mascot {
+  width: 110px;
+  height: 110px;
+  border-radius: 35px;
+  background: #d3e9d9;
+  display: grid;
+  place-items: center;
+  font-size: 58px;
+  transform: rotate(8deg);
+  flex-shrink: 0;
+}
+
+.dashboard-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border: 1px solid var(--color-border);
+}
+
+.dashboard-profile__icon {
+  width: 55px;
+  height: 55px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #edf5e9;
+  font-size: 27px;
+}
+
+.dashboard-profile__content {
+  flex: 1;
+}
+
+.dashboard-profile__content h3 {
+  color: var(--color-heading);
+  margin: 0 0 6px;
+}
+
+.dashboard-profile__content p {
+  color: var(--color-muted);
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.dashboard-profile__button {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dashboard-section__heading h2 {
+  color: var(--color-heading);
+  font-size: 25px;
+  margin: 8px 0;
+}
+
+.dashboard-section__heading > div > p:last-child {
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.dashboard-categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.category-card {
+  padding: 25px;
+  border-radius: 20px;
+  min-height: 220px;
+  border: 1px solid var(--color-border);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.category-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.category-card--study {
+  background: #edf5e9;
+}
+
+.category-card--gym {
+  background: #f9eee8;
+}
+
+.category-card--explore {
+  background: #f8f2dc;
+}
+
+.category-card__icon {
+  font-size: 32px;
+}
+
+.category-card h3 {
+  color: var(--color-heading);
+  margin: 18px 0 8px;
+}
+
+.category-card p {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.category-card__tag {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: 800;
+  color: var(--color-primary-strong);
+}
+
+.dashboard-empty {
+  text-align: center;
+  padding: 35px;
+  border: 1px dashed var(--color-border);
+  box-shadow: none;
+}
+
+.dashboard-empty__icon {
+  font-size: 40px;
+}
+
+.dashboard-empty h3 {
+  color: var(--color-heading);
+}
+
+.dashboard-empty p {
+  color: var(--color-muted);
+  max-width: 420px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Dashboard responsive layout */
+
+@media (max-width: 800px) {
+  .dashboard-categories {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-profile {
+    flex-wrap: wrap;
+  }
+
+  .dashboard-profile__button {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-welcome {
+    padding: 25px;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: 28px;
+  }
+
+  .dashboard-welcome__mascot {
+    width: 65px;
+    height: 65px;
+    font-size: 35px;
+  }
+
+  .dashboard {
+    gap: 28px;
+  }
+}
+
+
+/* ---- Profile Setup Redesign ---- */
+
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.profile-hero {
+  padding: 32px 38px;
+  min-height: 165px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #e3f1e6, #f5eee0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.profile-hero h1 {
+  color: var(--color-primary-strong);
+  font-size: 32px;
+  margin: 10px 0;
+}
+
+.profile-hero p:not(.dashboard-eyebrow) {
+  color: var(--color-muted);
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+.profile-hero__mascot {
+  font-size: 60px;
+  background: #d3e9d9;
+  width: 95px;
+  height: 95px;
+  display: grid;
+  place-items: center;
+  border-radius: 30px;
+  transform: rotate(7deg);
+  flex-shrink: 0;
+}
+
+.profile-progress {
+  padding: 25px 30px;
+}
+
+.profile-progress__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.profile-progress__heading h3 {
+  margin: 0 0 6px;
+  color: var(--color-heading);
+}
+
+.profile-progress__heading p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.profile-progress__heading strong {
+  color: var(--color-primary-strong);
+  font-size: 25px;
+}
+
+.profile-progress__track {
+  height: 10px;
+  background: #eaf0e9;
+  border-radius: 20px;
+  margin: 22px 0 15px;
+  overflow: hidden;
+}
+
+.profile-progress__fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.profile-progress__steps {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.profile-editor-card {
+  padding: 28px;
+}
+
+.profile-section-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.profile-section-title > span {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: #edf5e9;
+  font-size: 23px;
+  flex-shrink: 0;
+}
+
+.profile-section-title h2 {
+  margin: 0 0 5px;
+  color: var(--color-heading);
+}
+
+.profile-section-title p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Vibe Card */
+
+.vibe-card {
+  padding: 25px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #174d38, #28684d);
+  color: white;
+}
+
+.vibe-card__header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #c9e6d2;
+}
+
+.vibe-card h3 {
+  font-size: 25px;
+  margin: 25px 0 10px;
+  color: white;
+}
+
+.vibe-card > p {
+  line-height: 1.7;
+  color: #e0eee4;
+  overflow-wrap: anywhere;
+}
+
+.vibe-card__divider {
+  height: 1px;
+  background: rgba(255,255,255,0.2);
+  margin: 23px 0;
+}
+
+.vibe-card h4 {
+  margin: 0 0 14px;
+  color: white;
+}
+
+.vibe-card__interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.vibe-card__interests span {
+  padding: 8px 13px;
+  border-radius: 30px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  font-size: 13px;
+}
+
+.vibe-card .vibe-card__footer {
+  font-size: 12px;
+  margin: 24px 0 0;
+  color: #c9e6d2;
+}
+
+/* Profile Preview */
+
+.profile-preview-heading {
+  margin-bottom: 18px;
+}
+
+.profile-preview-heading h2 {
+  color: var(--color-heading);
+  margin: 8px 0;
+}
+
+.profile-preview-heading > p:last-child {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.profile-preview-empty {
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.profile-preview-empty > span {
+  font-size: 40px;
+}
+
+.profile-preview-empty h3 {
+  color: var(--color-heading);
+}
+
+.profile-preview-empty p {
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.profile-preview-tip {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #edf5e9;
+  padding: 17px;
+  border-radius: 15px;
+  margin-top: 18px;
+}
+
+.profile-preview-tip > span {
+  font-size: 21px;
+}
+
+.profile-preview-tip p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-primary-strong);
+  line-height: 1.6;
+}
+
+@media (max-width: 800px) {
+  .profile-page__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-page__preview {
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-hero {
+    padding: 23px;
+  }
+
+  .profile-hero h1 {
+    font-size: 25px;
+  }
+
+  .profile-hero__mascot {
+    width: 65px;
+    height: 65px;
+    font-size: 38px;
+  }
+
+  .profile-editor-card {
+    padding: 20px;
+  }
+
+  .profile-progress {
+    padding: 20px;
+  }
+
+  .vibe-card {
+    padding: 20px;
+  }
+}
+

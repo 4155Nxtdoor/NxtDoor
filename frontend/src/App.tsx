@@ -6,6 +6,8 @@ import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
 import SignUpPage from "./pages/SignUpPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
+import DiscoverPage from "./pages/DiscoverPage";
+import MatchesPage from "./pages/MatchesPage";
 
 function App() {
   return (
@@ -20,6 +22,8 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/discover" element={<DiscoverPage />} />
+          <Route path="/matches" element={<MatchesPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
