@@ -23,14 +23,14 @@ describe("routing", () => {
     ).toBeInTheDocument();
   });
 
-  it("restores a stored, unexpired session", () => {
+  it("restores a stored, unexpired session", async () => {
     localStorage.setItem(
       "nxtdoor.auth",
       JSON.stringify({ token: fakeJwt(), email: "student@charlotte.edu" }),
     );
     renderApp("/login");
     expect(
-      screen.getByRole("heading", { name: "You're in!" }),
+      await screen.findByRole("heading", { name: "Hey, student! 👋" }),
     ).toBeInTheDocument();
   });
 
@@ -68,7 +68,7 @@ describe("login", () => {
     await fillLogin("student@charlotte.edu", "password123");
 
     expect(
-      await screen.findByRole("heading", { name: "You're in!" }),
+      await screen.findByRole("heading", { name: "Hey, student! 👋" }),
     ).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("nxtdoor.auth")!).token).toBe(token);
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/auth\/login$/);

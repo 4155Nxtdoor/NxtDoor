@@ -1,23 +1,123 @@
 import { Link } from "react-router-dom";
 import { Card } from "../components/Card";
 import { useAuth } from "../hooks/useAuth";
+import { useProfile } from "../api/profile";
 
 function HomePage() {
   const { email } = useAuth();
+  const { query } = useProfile();
+
+  const profile = query.data ?? null;
+
+  const firstName =
+    profile?.name?.split(" ")[0] || email?.split("@")[0] || "there";
+
+  const profileComplete = Boolean(
+    profile?.name.trim() && profile.photoUrls.length > 0,
+  );
 
   return (
-    <Card>
-      <h1>You&apos;re in!</h1>
+    <div className="dashboard">
+      {/* Welcome Section */}
+      <section className="dashboard-welcome">
+        <div>
+          <p className="dashboard-eyebrow">YOUR CAMPUS COMMUNITY 💚</p>
 
-      <p>
-        Signed in as <strong>{email}</strong>. Set up your profile to help other
-        students get to know you.
-      </p>
+          <h1>Hey, {firstName}! 👋</h1>
 
-      <Link to="/profile" className="button button--primary home-profile-link">
-        Create or edit your profile
-      </Link>
-    </Card>
+          <p>
+            Your next friendship could be just around the corner. Let's find
+            your people.
+          </p>
+        </div>
+
+        <div className="dashboard-welcome__mascot">🌱</div>
+      </section>
+
+      {/* Profile Reminder */}
+      {!query.isPending && (
+        <Card className="dashboard-profile">
+          <div className="dashboard-profile__icon">
+            {profileComplete ? "🎉" : "✨"}
+          </div>
+
+          <div className="dashboard-profile__content">
+            <h3>
+              {profileComplete
+                ? "Your profile is ready!"
+                : "Let's get your profile ready"}
+            </h3>
+
+            <p>
+              {profileComplete
+                ? "Your profile is ready for other students to discover."
+                : "Add your details and a photo so other students can get to know you."}
+            </p>
+          </div>
+
+          <Link
+            to="/profile"
+            className="button button--primary dashboard-profile__button"
+          >
+            {profileComplete ? "Edit Profile" : "Set Up Profile"}
+          </Link>
+        </Card>
+      )}
+
+      {/* Discover Section */}
+      <section className="dashboard-section">
+        <div className="dashboard-section__heading">
+          <div>
+            <p className="dashboard-eyebrow">MEET SOMEONE NEW</p>
+            <h2>Find your kind of people</h2>
+            <p>What kind of friend are you looking for?</p>
+          </div>
+        </div>
+
+        <div className="dashboard-categories">
+          <article className="category-card category-card--study">
+            <span className="category-card__icon">📚</span>
+            <h3>Study Buddies</h3>
+            <p>Find someone to study, work, and survive finals with.</p>
+            <span className="category-card__tag">COMING SOON</span>
+          </article>
+
+          <article className="category-card category-card--gym">
+            <span className="category-card__icon">🏋️</span>
+            <h3>Gym Buddies</h3>
+            <p>Find your workout partner and stay motivated together.</p>
+            <span className="category-card__tag">COMING SOON</span>
+          </article>
+
+          <article className="category-card category-card--explore">
+            <span className="category-card__icon">🌎</span>
+            <h3>Explore Campus</h3>
+            <p>Meet someone who wants to discover new places with you.</p>
+            <span className="category-card__tag">COMING SOON</span>
+          </article>
+        </div>
+      </section>
+
+      {/* Connections Section */}
+      <section className="dashboard-section">
+        <div className="dashboard-section__heading">
+          <div>
+            <p className="dashboard-eyebrow">YOUR COMMUNITY</p>
+            <h2>Your connections</h2>
+            <p>Your friendships start here.</p>
+          </div>
+        </div>
+
+        <Card className="dashboard-empty">
+          <div className="dashboard-empty__icon">💌</div>
+          <h3>Your story starts here!</h3>
+          <p>
+            Once you start meeting people and making connections, you'll find
+            them here.
+          </p>
+        </Card>
+      </section>
+    </div>
   );
 }
 

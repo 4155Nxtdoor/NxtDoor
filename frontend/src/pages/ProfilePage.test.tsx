@@ -50,7 +50,9 @@ describe("profile page", () => {
     renderApp("/profile");
 
     expect(
-      await screen.findByRole("heading", { name: "Create your profile" }),
+      await screen.findByRole("heading", {
+        name: "Build your NxtDoor profile",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Save your details above to unlock photo uploads."),
@@ -64,7 +66,7 @@ describe("profile page", () => {
     await user.click(screen.getByRole("button", { name: "Save profile" }));
 
     expect(
-      await screen.findByText("Profile details saved."),
+      await screen.findByText("Your profile details have been saved! 💚"),
     ).toBeInTheDocument();
     const [url, init] = call(fetchMock, 1);
     expect(url).toMatch(/\/api\/profile$/);
@@ -77,7 +79,7 @@ describe("profile page", () => {
     expect(screen.getByLabelText("Choose a photo")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Your details are saved. Add at least one photo to complete your profile.",
+        "You're almost there! Add a profile photo to complete your profile.",
       ),
     ).toBeInTheDocument();
   });
@@ -90,7 +92,9 @@ describe("profile page", () => {
     expect(screen.getByLabelText("Interests (optional)")).toHaveValue(
       "Hiking, Chess",
     );
-    expect(screen.getByText("Profile ready")).toBeInTheDocument();
+    expect(
+      screen.getByRole("progressbar", { name: "Profile completion" }),
+    ).toHaveAttribute("aria-valuenow", "100");
 
     const preview = screen.getByRole("complementary", {
       name: "Saved profile preview",
@@ -138,7 +142,9 @@ describe("profile page", () => {
     expect(screen.getByText("Selected: me.jpg")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Upload photo" }));
 
-    expect(await screen.findByText("Photo uploaded.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Photo uploaded successfully! 📸"),
+    ).toBeInTheDocument();
     const [url, init] = call(fetchMock, 1);
     expect(url).toMatch(/\/api\/profile\/photos$/);
     expect(init.method).toBe("POST");

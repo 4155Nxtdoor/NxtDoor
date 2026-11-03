@@ -34,8 +34,8 @@ function ProfilePage() {
   if (query.isPending) {
     return (
       <Card>
-        <h1>Your profile</h1>
-        <p role="status">Loading your profile…</p>
+        <h1>Getting your profile ready...</h1>
+        <p role="status">Loading your information 💚</p>
       </Card>
     );
   }
@@ -44,9 +44,7 @@ function ProfilePage() {
     return (
       <Card>
         <h1>Your profile</h1>
-
         <Alert tone="error">{query.error.message}</Alert>
-
         <Button onClick={() => void query.refetch()} loading={query.isFetching}>
           Try again
         </Button>
@@ -55,24 +53,56 @@ function ProfilePage() {
   }
 
   const profile = query.data ?? null;
-  const complete = Boolean(profile?.name.trim() && profile.photoUrls.length);
+  const hasName = Boolean(profile?.name.trim());
+  const hasPhoto = Boolean(profile?.photoUrls.length);
+  const complete = hasName && hasPhoto;
+
+  const progress = ((Number(hasName) + Number(hasPhoto)) / 2) * 100;
 
   return (
     <div className="profile-page">
-      <div className="profile-page__heading">
+      {/* Welcome Header */}
+      <section className="profile-hero">
         <div>
-          <h1>{profile ? "Your profile" : "Create your profile"}</h1>
-          <p>Let other UNCC students get to know you.</p>
+          <p className="dashboard-eyebrow">LET'S GET TO KNOW YOU 💚</p>
+          <h1>Build your NxtDoor profile</h1>
+          <p>
+            Your future friends want to know the person behind the profile. Show
+            them what makes you YOU!
+          </p>
+        </div>
+        <div className="profile-hero__mascot">🌱</div>
+      </section>
+
+      {/* Progress */}
+      <Card className="profile-progress">
+        <div className="profile-progress__heading">
+          <div>
+            <h3>Your profile progress</h3>
+            <p>A great profile helps people connect with you.</p>
+          </div>
+          <strong>{Math.round(progress)}%</strong>
         </div>
 
-        <span
-          className={`profile-status${
-            complete ? " profile-status--ready" : ""
-          }`}
+        <div
+          className="profile-progress__track"
+          role="progressbar"
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Profile completion"
         >
-          {complete ? "Profile ready" : "Setup in progress"}
-        </span>
-      </div>
+          <div
+            className="profile-progress__fill"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        <div className="profile-progress__steps">
+          <span>{hasName ? "✓" : "○"} Profile details</span>
+          <span>{hasPhoto ? "✓" : "○"} Profile photo</span>
+        </div>
+      </Card>
 
       {notice && <Alert tone="success">{notice}</Alert>}
       {actionError && <Alert tone="error">{actionError}</Alert>}
@@ -80,15 +110,23 @@ function ProfilePage() {
       {!complete && (
         <Alert tone="info">
           {profile
-            ? "Your details are saved. Add at least one photo to complete your profile."
-            : "First save your details, then add at least one photo to complete your profile."}
+            ? "You're almost there! Add a profile photo to complete your profile."
+            : "Start by adding your details, then upload a photo to complete your profile."}
         </Alert>
       )}
 
+      {/* Main Profile Layout */}
       <div className="profile-page__grid">
         <div className="profile-page__editor">
-          <Card>
-            <h2>About you</h2>
+          {/* About You */}
+          <Card className="profile-editor-card">
+            <div className="profile-section-title">
+              <span>👋</span>
+              <div>
+                <h2>About You</h2>
+                <p>Start with the basics. Let people know who you are.</p>
+              </div>
+            </div>
 
             <ProfileForm
               profile={profile}
@@ -96,14 +134,68 @@ function ProfilePage() {
               onSave={async (values: ProfileRequest) => {
                 await runAction(
                   () => save.mutateAsync(values),
-                  "Profile details saved.",
+                  "Your profile details have been saved! 💚",
                 );
               }}
             />
           </Card>
 
-          <Card>
-            <h2>Your photos</h2>
+          {/* Vibe Card */}
+          <Card className="profile-editor-card">
+            <div className="profile-section-title">
+              <span>✨</span>
+              <div>
+                <h2>Your Vibe Card</h2>
+                <p>Give potential friends a little glimpse into your world.</p>
+              </div>
+            </div>
+
+            <div className="vibe-card">
+              <div className="vibe-card__header">
+                <span>YOUR VIBE</span>
+                <span>💚</span>
+              </div>
+
+              <h3>
+                {profile?.name
+                  ? `Hey, I'm ${profile.name.split(" ")[0]}!`
+                  : "A little about me..."}
+              </h3>
+
+              <p>
+                {profile?.bio ||
+                  "Your bio will tell people a little more about your personality."}
+              </p>
+
+              <div className="vibe-card__divider" />
+
+              <h4>Things I love</h4>
+
+              <div className="vibe-card__interests">
+                {profile?.interests.length ? (
+                  profile.interests.map((interest) => (
+                    <span key={interest}>{interest}</span>
+                  ))
+                ) : (
+                  <span>Add your interests above!</span>
+                )}
+              </div>
+
+              <p className="vibe-card__footer">
+                The best friendships start with something in common. 🌱
+              </p>
+            </div>
+          </Card>
+
+          {/* Photos */}
+          <Card className="profile-editor-card">
+            <div className="profile-section-title">
+              <span>📸</span>
+              <div>
+                <h2>Your Photos</h2>
+                <p>Show people a little more of your everyday life.</p>
+              </div>
+            </div>
 
             {profile ? (
               <PhotoUpload
@@ -112,7 +204,7 @@ function ProfilePage() {
                 onUpload={async (file) => {
                   await runAction(
                     () => upload.mutateAsync(file),
-                    "Photo uploaded.",
+                    "Photo uploaded successfully! 📸",
                   );
                 }}
                 onDelete={async (url) => {
@@ -130,24 +222,38 @@ function ProfilePage() {
           </Card>
         </div>
 
+        {/* Preview */}
         <aside
           className="profile-page__preview"
           aria-label="Saved profile preview"
         >
-          <h2>Saved profile preview</h2>
-
-          <p className="profile-page__muted">Your saved changes appear here.</p>
+          <div className="profile-preview-heading">
+            <p className="dashboard-eyebrow">THE WAY OTHERS SEE YOU</p>
+            <h2>Profile Preview</h2>
+            <p>Your saved profile information appears here.</p>
+          </div>
 
           {profile ? (
             <ProfileCard profile={profile} />
           ) : (
-            <Card>
-              <p>Your profile preview will appear after your first save.</p>
+            <Card className="profile-preview-empty">
+              <span>👀</span>
+              <h3>Your profile is waiting!</h3>
+              <p>Save your details to see your profile preview.</p>
             </Card>
           )}
+
+          <div className="profile-preview-tip">
+            <span>💡</span>
+            <p>
+              <strong>Profile tip:</strong> Adding interests and photos makes it
+              easier for people to find something in common with you.
+            </p>
+          </div>
         </aside>
       </div>
     </div>
   );
 }
+
 export default ProfilePage;
