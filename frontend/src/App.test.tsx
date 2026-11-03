@@ -30,7 +30,7 @@ describe("routing", () => {
     );
     renderApp("/login");
     expect(
-      screen.getByRole("heading", { name: "You're in!" }),
+      screen.getByRole("heading", { name: "Hey, student! 👋" }),
     ).toBeInTheDocument();
   });
 
