@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { Card } from "../components/Card";
 import { useAuth } from "../hooks/useAuth";
@@ -11,35 +10,28 @@ function HomePage() {
   const profile = query.data ?? null;
 
   const firstName =
-    profile?.name?.split(" ")[0] ||
-    email?.split("@")[0] ||
-    "there";
+    profile?.name?.split(" ")[0] || email?.split("@")[0] || "there";
 
   const profileComplete = Boolean(
-    profile?.name.trim() && profile.photoUrls.length > 0
+    profile?.name.trim() && profile.photoUrls.length > 0,
   );
 
   return (
     <div className="dashboard">
-
       {/* Welcome Section */}
       <section className="dashboard-welcome">
         <div>
           <p className="dashboard-eyebrow">YOUR CAMPUS COMMUNITY 💚</p>
 
-          <h1>
-            Hey, {firstName}! 👋
-          </h1>
+          <h1>Hey, {firstName}! 👋</h1>
 
           <p>
-            Your next friendship could be just around the corner.
-            Let's find your people.
+            Your next friendship could be just around the corner. Let's find
+            your people.
           </p>
         </div>
 
-        <div className="dashboard-welcome__mascot">
-          🌱
-        </div>
+        <div className="dashboard-welcome__mascot">🌱</div>
       </section>
 
       {/* Profile Reminder */}
@@ -83,7 +75,6 @@ function HomePage() {
         </div>
 
         <div className="dashboard-categories">
-
           <article className="category-card category-card--study">
             <span className="category-card__icon">📚</span>
             <h3>Study Buddies</h3>
@@ -104,7 +95,6 @@ function HomePage() {
             <p>Meet someone who wants to discover new places with you.</p>
             <span className="category-card__tag">COMING SOON</span>
           </article>
-
         </div>
       </section>
 
@@ -122,12 +112,11 @@ function HomePage() {
           <div className="dashboard-empty__icon">💌</div>
           <h3>Your story starts here!</h3>
           <p>
-            Once you start meeting people and making connections,
-            you'll find them here.
+            Once you start meeting people and making connections, you'll find
+            them here.
           </p>
         </Card>
       </section>
-
     </div>
   );
 }

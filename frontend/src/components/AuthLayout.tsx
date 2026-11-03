@@ -1,4 +1,3 @@
-
 import type { ReactNode } from "react";
 import { Card } from "./Card";
 
@@ -12,7 +11,6 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
     <main className="auth-page">
       <div className="auth-layout">
-
         {/* Welcome / Branding Section */}
         <section className="auth-welcome">
           <div className="auth-welcome__content">
@@ -31,9 +29,8 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
             </h1>
 
             <p className="auth-welcome__description">
-              Meet new friends, find your study buddies,
-              and discover people who make college
-              even better.
+              Meet new friends, find your study buddies, and discover people who
+              make college even better.
             </p>
 
             <div className="auth-welcome__art">
@@ -59,13 +56,10 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
 
           <h2 className="auth-card__title">{title}</h2>
 
-          {subtitle && (
-            <p className="auth-card__subtitle">{subtitle}</p>
-          )}
+          {subtitle && <p className="auth-card__subtitle">{subtitle}</p>}
 
           {children}
         </Card>
-
       </div>
     </main>
   );

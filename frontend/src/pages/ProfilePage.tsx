@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useProfile } from "../api/profile";
 import { Alert } from "../components/Alert";
@@ -62,15 +61,14 @@ function ProfilePage() {
 
   return (
     <div className="profile-page">
-
       {/* Welcome Header */}
       <section className="profile-hero">
         <div>
           <p className="dashboard-eyebrow">LET'S GET TO KNOW YOU 💚</p>
           <h1>Build your NxtDoor profile</h1>
           <p>
-            Your future friends want to know the person behind the profile.
-            Show them what makes you YOU!
+            Your future friends want to know the person behind the profile. Show
+            them what makes you YOU!
           </p>
         </div>
         <div className="profile-hero__mascot">🌱</div>
@@ -119,9 +117,7 @@ function ProfilePage() {
 
       {/* Main Profile Layout */}
       <div className="profile-page__grid">
-
         <div className="profile-page__editor">
-
           {/* About You */}
           <Card className="profile-editor-card">
             <div className="profile-section-title">
@@ -224,7 +220,6 @@ function ProfilePage() {
               </p>
             )}
           </Card>
-
         </div>
 
         {/* Preview */}
@@ -251,12 +246,11 @@ function ProfilePage() {
           <div className="profile-preview-tip">
             <span>💡</span>
             <p>
-              <strong>Profile tip:</strong> Adding interests and photos
-              makes it easier for people to find something in common with you.
+              <strong>Profile tip:</strong> Adding interests and photos makes it
+              easier for people to find something in common with you.
             </p>
           </div>
         </aside>
-
       </div>
     </div>
   );

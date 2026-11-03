@@ -1,37 +1,36 @@
 /* ---- Design tokens: reuse these instead of hard-coding colors/sizes ---- */
 
-
 :root {
   /* NxtDoor Brand Colors */
-  --color-primary: #78B99A;
-  --color-primary-hover: #5E9F80;
-  --color-primary-strong: #174D38;
+  --color-primary: #78b99a;
+  --color-primary-hover: #5e9f80;
+  --color-primary-strong: #174d38;
   --color-primary-ring: rgba(120, 185, 154, 0.2);
 
   /* Text */
-  --color-text: #34443A;
-  --color-heading: #174D38;
-  --color-label: #34443A;
+  --color-text: #34443a;
+  --color-heading: #174d38;
+  --color-label: #34443a;
   --color-muted: #849087;
 
   /* Backgrounds */
-  --color-background: #F7F5EC;
-  --color-surface: #FFFFFF;
+  --color-background: #f7f5ec;
+  --color-surface: #ffffff;
 
   /* Borders */
-  --color-border: #E5EAE3;
+  --color-border: #e5eae3;
 
   /* Feedback */
-  --color-error: #B91C1C;
-  --color-error-bg: #FEF2F2;
-  --color-error-border: #FECACA;
-  --color-success-bg: #EAF5ED;
-  --color-success-border: #C5E2CE;
-  --color-info-bg: #EFF6F1;
-  --color-info-border: #D1E5D7;
+  --color-error: #b91c1c;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
+  --color-success-bg: #eaf5ed;
+  --color-success-border: #c5e2ce;
+  --color-info-bg: #eff6f1;
+  --color-info-border: #d1e5d7;
 
   /* Accent */
-  --color-peach: #F2B9A8;
+  --color-peach: #f2b9a8;
 
   /* Rounded Corners */
   --radius-sm: 12px;
@@ -54,11 +53,9 @@
   background: var(--color-background);
 }
 
-
 * {
   box-sizing: border-box;
 }
-
 
 body {
   margin: 0;
@@ -68,7 +65,6 @@ body {
   color: var(--color-text);
   font-family: Inter, "Segoe UI", sans-serif;
 }
-
 
 button,
 input,
@@ -842,7 +838,6 @@ a {
   }
 }
 
-
 /* ---- NxtDoor Home Dashboard ---- */
 
 .dashboard {
@@ -961,7 +956,9 @@ a {
   border-radius: 20px;
   min-height: 220px;
   border: 1px solid var(--color-border);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
 .category-card:hover {
@@ -1063,7 +1060,6 @@ a {
     gap: 28px;
   }
 }
-
 
 /* ---- Profile Setup Redesign ---- */
 
@@ -1224,7 +1220,7 @@ a {
 
 .vibe-card__divider {
   height: 1px;
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   margin: 23px 0;
 }
 
@@ -1242,8 +1238,8 @@ a {
 .vibe-card__interests span {
   padding: 8px 13px;
   border-radius: 30px;
-  background: rgba(255,255,255,0.15);
-  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: white;
   font-size: 13px;
 }
@@ -1346,4 +1342,3 @@ a {
     padding: 20px;
   }
 }
-

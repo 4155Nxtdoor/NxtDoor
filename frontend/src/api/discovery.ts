@@ -1,4 +1,3 @@
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../hooks/useAuth";
 import type { Profile } from "../types/profile";
@@ -22,10 +21,7 @@ export function getNextProfile(token: string) {
 }
 
 // Submit a like or pass
-export function submitSwipe(
-  values: SwipeRequest,
-  token: string
-) {
+export function submitSwipe(values: SwipeRequest, token: string) {
   return apiRequest<SwipeResponse>("/swipes", {
     method: "POST",
     body: values,
@@ -54,8 +50,7 @@ export function useDiscovery() {
   });
 
   const swipe = useMutation({
-    mutationFn: (values: SwipeRequest) =>
-      submitSwipe(values, requireToken()),
+    mutationFn: (values: SwipeRequest) => submitSwipe(values, requireToken()),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({

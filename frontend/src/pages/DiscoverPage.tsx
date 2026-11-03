@@ -1,4 +1,3 @@
-
 import { Card } from "../components/Card";
 import { Button } from "../components/Button";
 import { useDiscovery } from "../api/discovery";
@@ -55,8 +54,8 @@ function DiscoverPage() {
             <div className="discover-empty__icon">🌱</div>
             <h2>You're all caught up!</h2>
             <p>
-              There aren't any more students to discover right now.
-              Check back later for new connections.
+              There aren't any more students to discover right now. Check back
+              later for new connections.
             </p>
           </Card>
         )}
@@ -70,9 +69,7 @@ function DiscoverPage() {
                 alt={`${profile.name}'s profile`}
               />
             ) : (
-              <div className="discover-profile__photo-placeholder">
-                🌿
-              </div>
+              <div className="discover-profile__photo-placeholder">🌿</div>
             )}
 
             <div className="discover-profile__details">
