@@ -64,7 +64,7 @@ describe("profile page", () => {
     await user.click(screen.getByRole("button", { name: "Save profile" }));
 
     expect(
-      await screen.findByText("Profile details saved."),
+      await screen.findByText("Your profile details have been saved! 💚"),
     ).toBeInTheDocument();
     const [url, init] = call(fetchMock, 1);
     expect(url).toMatch(/\/api\/profile$/);
@@ -77,7 +77,7 @@ describe("profile page", () => {
     expect(screen.getByLabelText("Choose a photo")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Your details are saved. Add at least one photo to complete your profile.",
+        "You're almost there! Add a profile photo to complete your profile.",
       ),
     ).toBeInTheDocument();
   });
