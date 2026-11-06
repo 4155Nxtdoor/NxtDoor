@@ -102,11 +102,11 @@ Not a feature week, purely foundation.
 
 **Track B checklist**
 
-- [ ] Swipe deck UI (`react-tinder-card` or Framer Motion)
-- [ ] Yes/No buttons as a non-gesture fallback
-- [ ] "It's a Match!" UI moment
-- [ ] Matches list screen
-- [ ] Wiring to discovery/swipe/matches-list endpoints
+- [ ] Swipe deck UI (`react-tinder-card` or Framer Motion) — *partial: `/discover` shows one profile card at a time, but there's no swipe gesture yet*
+- [x] Yes/No buttons as a non-gesture fallback — Pass / Like on `/discover`
+- [ ] "It's a Match!" UI moment — *not started: the swipe response's `matched` flag is ignored*
+- [ ] Matches list screen — *placeholder only: `/matches` shows how many matches you have, but not the list itself*
+- [ ] Wiring to discovery/swipe/matches-list endpoints — *partial: discovery and swipe are wired; matches-list is only used for the match count*
 
 **Track completion:** [x] Track A complete for Week 3  |  [ ] Track B complete for Week 3
 
@@ -132,7 +132,7 @@ Not a feature week, purely foundation.
 
 **Track B checklist**
 
-- [ ] Chat UI opened from a match
+- [ ] Chat UI opened from a match — *not started (`MessagePage.tsx` and `api/messages.ts` are empty placeholders)*
 - [ ] Message list + send box
 - [ ] Polling wired to the fetch-messages endpoint (see `TECHNICAL_STACK.md` section 2a for the recommended polling approach over WebSockets)
 
@@ -155,7 +155,7 @@ Not a feature week, purely foundation.
 - [ ] Cross-browser/cross-device pass on all core flows, including chat.
 - [x] Seed script for realistic-looking demo data (several fake profiles with varied interests/photos, and a couple of pre-existing matches with sample chat history) so the live demo doesn't rely on typing everything in front of the class.
 - [ ] Fix whatever issues turn up in a full internal walkthrough of the app as if it were the real demo.
-- [ ] Security sanity check: confirm every non-public endpoint actually requires a valid JWT, and that messages can only be read/sent by the two users on that match.
+- [x] Security sanity check: confirm every non-public endpoint actually requires a valid JWT, and that messages can only be read/sent by the two users on that match. — *only the four `/api/auth/*` routes are public; integration tests confirm `401` without a JWT and `404` for anyone outside a match*
 - [ ] Basic error states (failed login, no more candidates to swipe, message failed to send, etc.) — don't let the demo hit a raw stack trace.
 - [ ] Prepare demo script: who presents which part, and a fallback plan if the free-tier backend is cold-starting right as the demo starts.
 
