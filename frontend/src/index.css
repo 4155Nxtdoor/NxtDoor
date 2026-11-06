@@ -1342,3 +1342,45 @@ a {
     padding: 20px;
   }
 }
+
+/* ---- Discover and Matches pages ---- */
+
+.page-header {
+  margin-bottom: var(--space-6);
+}
+
+.page-header h1 {
+  margin: var(--space-2) 0;
+  color: var(--color-heading);
+}
+
+.page-header p:not(.dashboard-eyebrow) {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.dashboard-empty .button {
+  display: inline-block;
+  margin-top: var(--space-4);
+  text-decoration: none;
+}
+
+.discover-card {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.discover-card .alert {
+  margin-top: var(--space-4);
+}
+
+.discover-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.discover-card [role="status"] {
+  text-align: center;
+}

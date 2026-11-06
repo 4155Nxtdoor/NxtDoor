@@ -1,11 +1,18 @@
-import { Card } from "../components/Card";
-import { Button } from "../components/Button";
+import { Link } from "react-router-dom";
 import { useDiscovery } from "../api/discovery";
+import { ApiError } from "../api/client";
+import { Alert } from "../components/Alert";
+import { Button } from "../components/Button";
+import { Card } from "../components/Card";
+import { ProfileCard } from "../components/ProfileCard";
 
 function DiscoverPage() {
   const { query, swipe } = useDiscovery();
 
   const profile = query.data;
+  // The backend answers 403 when the user's own profile is missing or has no photo.
+  const needsProfile =
+    query.error instanceof ApiError && query.error.status === 403;
 
   function handleSwipe(liked: boolean) {
     if (!profile) return;
@@ -18,7 +25,7 @@ function DiscoverPage() {
 
   return (
     <div className="discover-page">
-      <section className="discover-header">
+      <section className="page-header">
         <p className="dashboard-eyebrow">FIND YOUR PEOPLE 💚</p>
         <h1>Discover</h1>
         <p>
@@ -28,30 +35,37 @@ function DiscoverPage() {
 
       <section className="discover-content">
         {query.isLoading && (
-          <Card className="discover-empty">
-            <div className="discover-empty__icon">🌱</div>
+          <Card className="dashboard-empty">
+            <div className="dashboard-empty__icon">🌱</div>
             <h2>Finding your people...</h2>
             <p>We're looking for students you might connect with.</p>
           </Card>
         )}
 
-        {query.isError && (
-          <Card className="discover-empty">
+        {needsProfile && (
+          <Card className="dashboard-empty">
+            <div className="dashboard-empty__icon">✨</div>
+            <h2>Finish your profile first</h2>
+            <p>{query.error?.message}</p>
+            <Link to="/profile" className="button button--primary">
+              Set Up Profile
+            </Link>
+          </Card>
+        )}
+
+        {query.isError && !needsProfile && (
+          <Card className="dashboard-empty">
             <h2>We couldn't load profiles</h2>
-            <p>
-              {query.error instanceof Error
-                ? query.error.message
-                : "Something went wrong. Please try again."}
-            </p>
-            <Button variant="primary" onClick={() => query.refetch()}>
+            <p>{query.error.message}</p>
+            <Button variant="primary" onClick={() => void query.refetch()}>
               Try Again
             </Button>
           </Card>
         )}
 
-        {!query.isLoading && !query.isError && !profile && (
-          <Card className="discover-empty">
-            <div className="discover-empty__icon">🌱</div>
+        {query.isSuccess && !profile && (
+          <Card className="dashboard-empty">
+            <div className="dashboard-empty__icon">🌱</div>
             <h2>You're all caught up!</h2>
             <p>
               There aren't any more students to discover right now. Check back
@@ -61,61 +75,35 @@ function DiscoverPage() {
         )}
 
         {profile && (
-          <Card className="discover-profile">
-            {profile.photoUrls.length > 0 ? (
-              <img
-                className="discover-profile__photo"
-                src={profile.photoUrls[0]}
-                alt={`${profile.name}'s profile`}
-              />
-            ) : (
-              <div className="discover-profile__photo-placeholder">🌿</div>
-            )}
+          <div className="discover-card">
+            <ProfileCard profile={profile} />
 
-            <div className="discover-profile__details">
-              <h2>{profile.name}</h2>
+            {swipe.isError && <Alert tone="error">{swipe.error.message}</Alert>}
 
-              {profile.bio && <p>{profile.bio}</p>}
+            <div className="discover-card__actions">
+              <Button
+                variant="secondary"
+                onClick={() => handleSwipe(false)}
+                disabled={swipe.isPending}
+              >
+                Pass
+              </Button>
 
-              {profile.interests.length > 0 && (
-                <div className="discover-profile__interests">
-                  {profile.interests.map((interest) => (
-                    <span key={interest} className="interest-tag">
-                      {interest}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <div className="discover-profile__actions">
-                <Button
-                  variant="secondary"
-                  onClick={() => handleSwipe(false)}
-                  disabled={swipe.isPending}
-                >
-                  Pass
-                </Button>
-
-                <Button
-                  variant="primary"
-                  onClick={() => handleSwipe(true)}
-                  disabled={swipe.isPending}
-                >
-                  Like 💚
-                </Button>
-              </div>
-
-              {swipe.isPending && <p>Saving your choice...</p>}
-
-              {swipe.isError && (
-                <p role="alert">
-                  {swipe.error instanceof Error
-                    ? swipe.error.message
-                    : "Couldn't save your choice. Please try again."}
-                </p>
-              )}
+              <Button
+                variant="primary"
+                onClick={() => handleSwipe(true)}
+                disabled={swipe.isPending}
+              >
+                Like 💚
+              </Button>
             </div>
-          </Card>
+
+            {swipe.isPending && (
+              <p className="profile-muted" role="status">
+                Saving your choice...
+              </p>
+            )}
+          </div>
         )}
       </section>
     </div>
