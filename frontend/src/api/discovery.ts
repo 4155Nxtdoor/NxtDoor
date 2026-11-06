@@ -1,35 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../hooks/useAuth";
+import type { SwipeRequest, SwipeResult } from "../types/matches";
 import type { Profile } from "../types/profile";
 import { ApiError, apiRequest } from "./client";
 
-interface SwipeRequest {
-  targetUserId: string;
-  liked: boolean;
-}
-
-interface SwipeResponse {
-  matched: boolean;
-  match: {
-    id: string;
-  } | null;
-}
-
-// Get the next student to discover
+/** The next student to discover, or null (204) when there's nobody left. */
 export function getNextProfile(token: string) {
   return apiRequest<Profile | null>("/discover", { token });
 }
 
-// Submit a like or pass
+/** Submit a like or pass. */
 export function submitSwipe(values: SwipeRequest, token: string) {
-  return apiRequest<SwipeResponse>("/swipes", {
+  return apiRequest<SwipeResult>("/swipes", {
     method: "POST",
     body: values,
     token,
   });
 }
 
-// React Query hooks
 export function useDiscovery() {
   const { token, email } = useAuth();
   const queryClient = useQueryClient();
@@ -47,6 +35,10 @@ export function useDiscovery() {
     queryKey,
     enabled: Boolean(token),
     queryFn: () => getNextProfile(requireToken()),
+    // Discovery is random, so refetching would swap the person on screen.
+    // Only fetch a new profile after a swipe.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   const swipe = useMutation({

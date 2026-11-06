@@ -1,11 +1,14 @@
 import { Link } from "react-router-dom";
 import { Card } from "../components/Card";
 import { useAuth } from "../hooks/useAuth";
+import { useMatches } from "../api/matches";
 import { useProfile } from "../api/profile";
 
 function HomePage() {
   const { email } = useAuth();
   const { query } = useProfile();
+  const matches = useMatches();
+  const matchCount = matches.data?.length ?? 0;
 
   const profile = query.data ?? null;
 
@@ -108,14 +111,27 @@ function HomePage() {
           </div>
         </div>
 
-        <Card className="dashboard-empty">
-          <div className="dashboard-empty__icon">💌</div>
-          <h3>Your story starts here!</h3>
-          <p>
-            Once you start meeting people and making connections, you'll find
-            them here.
-          </p>
-        </Card>
+        {matchCount > 0 ? (
+          <Card className="dashboard-empty">
+            <div className="dashboard-empty__icon">🎉</div>
+            <h3>
+              You have {matchCount} {matchCount === 1 ? "match" : "matches"}!
+            </h3>
+            <p>Keep discovering to meet even more people.</p>
+            <Link to="/matches" className="button button--primary">
+              See Matches
+            </Link>
+          </Card>
+        ) : (
+          <Card className="dashboard-empty">
+            <div className="dashboard-empty__icon">💌</div>
+            <h3>Your story starts here!</h3>
+            <p>
+              Once you start meeting people and making connections, you'll find
+              them here.
+            </p>
+          </Card>
+        )}
       </section>
     </div>
   );
