@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { Alert } from "../components/Alert";
+import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { useAuth } from "../hooks/useAuth";
 import { useMatches } from "../api/matches";
@@ -38,7 +40,27 @@ function HomePage() {
       </section>
 
       {/* Profile Reminder */}
-      {!query.isPending && (
+      {query.isPending && (
+        <Card className="dashboard-empty">
+          <p role="status">Loading your profile…</p>
+        </Card>
+      )}
+
+      {query.isError && (
+        <Card className="dashboard-empty">
+          <h3>We couldn't load your profile</h3>
+          <Alert tone="error">{query.error.message}</Alert>
+          <Button
+            variant="secondary"
+            loading={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            Retry profile
+          </Button>
+        </Card>
+      )}
+
+      {query.isSuccess && (
         <Card className="dashboard-profile">
           <div className="dashboard-profile__icon">
             {profileComplete ? "🎉" : "✨"}
@@ -111,27 +133,48 @@ function HomePage() {
           </div>
         </div>
 
-        {matchCount > 0 ? (
+        {matches.isPending && (
           <Card className="dashboard-empty">
-            <div className="dashboard-empty__icon">🎉</div>
-            <h3>
-              You have {matchCount} {matchCount === 1 ? "match" : "matches"}!
-            </h3>
-            <p>Keep discovering to meet even more people.</p>
-            <Link to="/matches" className="button button--primary">
-              See Matches
-            </Link>
-          </Card>
-        ) : (
-          <Card className="dashboard-empty">
-            <div className="dashboard-empty__icon">💌</div>
-            <h3>Your story starts here!</h3>
-            <p>
-              Once you start meeting people and making connections, you'll find
-              them here.
-            </p>
+            <p role="status">Loading your connections…</p>
           </Card>
         )}
+
+        {matches.isError && (
+          <Card className="dashboard-empty">
+            <h3>We couldn't load your connections</h3>
+            <Alert tone="error">{matches.error.message}</Alert>
+            <Button
+              variant="secondary"
+              loading={matches.isFetching}
+              onClick={() => void matches.refetch()}
+            >
+              Retry connections
+            </Button>
+          </Card>
+        )}
+
+        {matches.isSuccess &&
+          (matchCount > 0 ? (
+            <Card className="dashboard-empty">
+              <div className="dashboard-empty__icon">🎉</div>
+              <h3>
+                You have {matchCount} {matchCount === 1 ? "match" : "matches"}!
+              </h3>
+              <p>Keep discovering to meet even more people.</p>
+              <Link to="/matches" className="button button--primary">
+                See Matches
+              </Link>
+            </Card>
+          ) : (
+            <Card className="dashboard-empty">
+              <div className="dashboard-empty__icon">💌</div>
+              <h3>Your story starts here!</h3>
+              <p>
+                Once you start meeting people and making connections, you'll
+                find them here.
+              </p>
+            </Card>
+          ))}
       </section>
     </div>
   );
