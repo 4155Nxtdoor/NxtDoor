@@ -5,38 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Match } from "../types/matches";
 import type { Profile } from "../types/profile";
 import { fakeJwt, renderApp } from "../test/renderApp";
-
-type Reply = { status: number; body?: unknown };
-
-/**
- * Fakes the backend by "METHOD /path" (query strings ignored). Each route answers with its
- * replies in order and keeps repeating the last one. Returns the list of requests made.
- */
-function mockApi(routes: Record<string, Reply[]>) {
-  const requests: { route: string; body: unknown }[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string, init: RequestInit = {}) => {
-      const path = new URL(url).pathname.replace(/^\/api/, "");
-      const route = `${init.method ?? "GET"} ${path}`;
-      requests.push({
-        route,
-        body: init.body ? JSON.parse(init.body as string) : undefined,
-      });
-      const replies = routes[route];
-      if (!replies) {
-        throw new Error(`Unexpected request: ${route}`);
-      }
-      const { status, body } =
-        replies.length > 1 ? replies.shift()! : replies[0];
-      return new Response(body === undefined ? null : JSON.stringify(body), {
-        status,
-        headers: { "Content-Type": "application/json" },
-      });
-    }),
-  );
-  return requests;
-}
+import { mockApi } from "../test/mockApi";
 
 function profile(name: string, overrides: Partial<Profile> = {}): Profile {
   return {
