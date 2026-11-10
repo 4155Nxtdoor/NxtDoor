@@ -11,6 +11,8 @@ function HomePage() {
   const { query } = useProfile();
   const matches = useMatches();
   const matchCount = matches.data?.length ?? 0;
+  // While both requests are in flight, show one loading card instead of two.
+  const loadingDashboard = query.isPending && matches.isPending;
 
   const profile = query.data ?? null;
 
@@ -40,7 +42,13 @@ function HomePage() {
       </section>
 
       {/* Profile Reminder */}
-      {query.isPending && (
+      {loadingDashboard && (
+        <Card className="dashboard-empty">
+          <p role="status">Loading your dashboard…</p>
+        </Card>
+      )}
+
+      {query.isPending && !loadingDashboard && (
         <Card className="dashboard-empty">
           <p role="status">Loading your profile…</p>
         </Card>
@@ -133,7 +141,7 @@ function HomePage() {
           </div>
         </div>
 
-        {matches.isPending && (
+        {matches.isPending && !loadingDashboard && (
           <Card className="dashboard-empty">
             <p role="status">Loading your connections…</p>
           </Card>

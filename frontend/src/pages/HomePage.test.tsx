@@ -1,6 +1,12 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  countRequests,
+  deferredResponse,
+  jsonResponse,
+  mockApi,
+} from "../test/mockApi";
 import { fakeJwt, renderApp } from "../test/renderApp";
 import type { Match } from "../types/matches";
 import type { Profile } from "../types/profile";
@@ -27,47 +33,6 @@ const savedMatches: Match[] = [
   },
 ];
 
-function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
-
-function deferredResponse() {
-  let resolve!: (response: Response) => void;
-  const promise = new Promise<Response>((done) => {
-    resolve = done;
-  });
-  return { promise, resolve };
-}
-
-type EndpointResponse = Response | Promise<Response> | Error;
-
-/** Routes real API requests to independent response queues for each endpoint. */
-function mockEndpoints(
-  profileResponses: EndpointResponse[],
-  matchResponses: EndpointResponse[],
-) {
-  const fetchMock = vi.fn(async (url: string) => {
-    const path = new URL(url).pathname;
-    const responses =
-      path === "/api/profile"
-        ? profileResponses
-        : path === "/api/matches"
-          ? matchResponses
-          : undefined;
-    const next = responses?.shift();
-
-    if (!next) throw new Error(`Unexpected request: ${url}`);
-    if (next instanceof Error) throw next;
-    return await next;
-  });
-
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
-}
-
 beforeEach(() => {
   localStorage.setItem(
     "nxtdoor.auth",
@@ -81,20 +46,20 @@ afterEach(() => {
 });
 
 describe("dashboard data states", () => {
-  it("shows loading instead of false absence while each endpoint is pending", async () => {
+  it("shows one loading state instead of false absence while both endpoints are pending", async () => {
     const pendingProfile = deferredResponse();
     const pendingMatches = deferredResponse();
-    mockEndpoints([pendingProfile.promise], [pendingMatches.promise]);
+    mockApi({
+      "GET /profile": [pendingProfile.promise],
+      "GET /matches": [pendingMatches.promise],
+    });
     renderApp();
 
-    expect(screen.getByText(/loading your profile/i)).toHaveAttribute(
+    expect(screen.getByText(/loading your dashboard/i)).toHaveAttribute(
       "role",
       "status",
     );
-    expect(screen.getByText(/loading your connections/i)).toHaveAttribute(
-      "role",
-      "status",
-    );
+    expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(
       screen.queryByRole("link", { name: "Set Up Profile" }),
     ).not.toBeInTheDocument();
@@ -109,6 +74,9 @@ describe("dashboard data states", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/loading your connections/i)).toBeInTheDocument();
     expect(
+      screen.queryByText(/loading your dashboard/i),
+    ).not.toBeInTheDocument();
+    expect(
       screen.queryByRole("heading", { name: "Your story starts here!" }),
     ).not.toBeInTheDocument();
 
@@ -122,11 +90,40 @@ describe("dashboard data states", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows a profile request error without hiding healthy connections", async () => {
-    mockEndpoints(
-      [jsonResponse({ message: "Profile service is unavailable" }, 503)],
-      [jsonResponse(savedMatches)],
+  it("shows the profile still loading when connections finish first", async () => {
+    const pendingProfile = deferredResponse();
+    mockApi({
+      "GET /profile": [pendingProfile.promise],
+      "GET /matches": [{ status: 200, body: savedMatches }],
+    });
+    renderApp();
+
+    expect(
+      await screen.findByRole("heading", { name: "You have 1 match!" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/loading your profile/i)).toHaveAttribute(
+      "role",
+      "status",
     );
+    expect(
+      screen.queryByText(/loading your dashboard/i),
+    ).not.toBeInTheDocument();
+
+    await act(async () => pendingProfile.resolve(jsonResponse(savedProfile)));
+
+    expect(
+      await screen.findByRole("heading", { name: "Your profile is ready!" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("shows a profile request error without hiding healthy connections", async () => {
+    mockApi({
+      "GET /profile": [
+        { status: 503, body: { message: "Profile service is unavailable" } },
+      ],
+      "GET /matches": [{ status: 200, body: savedMatches }],
+    });
     renderApp();
 
     expect(
@@ -154,10 +151,15 @@ describe("dashboard data states", () => {
   });
 
   it("shows a connections request error without hiding a healthy profile", async () => {
-    mockEndpoints(
-      [jsonResponse(savedProfile)],
-      [jsonResponse({ message: "Connections service is unavailable" }, 503)],
-    );
+    mockApi({
+      "GET /profile": [{ status: 200, body: savedProfile }],
+      "GET /matches": [
+        {
+          status: 503,
+          body: { message: "Connections service is unavailable" },
+        },
+      ],
+    });
     renderApp();
 
     expect(
@@ -184,10 +186,10 @@ describe("dashboard data states", () => {
   });
 
   it("still offers setup and the empty connections state for legitimate empty data", async () => {
-    mockEndpoints(
-      [jsonResponse({ message: "Profile not found" }, 404)],
-      [jsonResponse([])],
-    );
+    mockApi({
+      "GET /profile": [{ status: 404, body: { message: "Profile not found" } }],
+      "GET /matches": [{ status: 200, body: [] }],
+    });
     renderApp();
 
     expect(
@@ -204,13 +206,13 @@ describe("dashboard data states", () => {
 
   it("retries only the profile request and shows loading until it recovers", async () => {
     const pendingRetry = deferredResponse();
-    const fetchMock = mockEndpoints(
-      [
-        jsonResponse({ message: "Please retry your profile" }, 503),
+    const requests = mockApi({
+      "GET /profile": [
+        { status: 503, body: { message: "Please retry your profile" } },
         pendingRetry.promise,
       ],
-      [jsonResponse(savedMatches)],
-    );
+      "GET /matches": [{ status: 200, body: savedMatches }],
+    });
     const user = userEvent.setup();
     renderApp();
 
@@ -228,12 +230,8 @@ describe("dashboard data states", () => {
     expect(
       screen.getByRole("heading", { name: "You have 1 match!" }),
     ).toBeInTheDocument();
-    expect(
-      fetchMock.mock.calls.filter(([url]) => url.endsWith("/profile")),
-    ).toHaveLength(2);
-    expect(
-      fetchMock.mock.calls.filter(([url]) => url.endsWith("/matches")),
-    ).toHaveLength(1);
+    expect(countRequests(requests, "GET /profile")).toBe(2);
+    expect(countRequests(requests, "GET /matches")).toBe(1);
 
     await act(async () => pendingRetry.resolve(jsonResponse(savedProfile)));
 
@@ -248,13 +246,13 @@ describe("dashboard data states", () => {
 
   it("retries only the connections request and shows loading until it recovers", async () => {
     const pendingRetry = deferredResponse();
-    const fetchMock = mockEndpoints(
-      [jsonResponse(savedProfile)],
-      [
-        jsonResponse({ message: "Please retry your connections" }, 503),
+    const requests = mockApi({
+      "GET /profile": [{ status: 200, body: savedProfile }],
+      "GET /matches": [
+        { status: 503, body: { message: "Please retry your connections" } },
         pendingRetry.promise,
       ],
-    );
+    });
     const user = userEvent.setup();
     renderApp();
 
@@ -274,12 +272,8 @@ describe("dashboard data states", () => {
     expect(
       screen.queryByRole("heading", { name: "Your story starts here!" }),
     ).not.toBeInTheDocument();
-    expect(
-      fetchMock.mock.calls.filter(([url]) => url.endsWith("/profile")),
-    ).toHaveLength(1);
-    expect(
-      fetchMock.mock.calls.filter(([url]) => url.endsWith("/matches")),
-    ).toHaveLength(2);
+    expect(countRequests(requests, "GET /profile")).toBe(1);
+    expect(countRequests(requests, "GET /matches")).toBe(2);
 
     await act(async () => pendingRetry.resolve(jsonResponse(savedMatches)));
 
@@ -295,10 +289,10 @@ describe("dashboard data states", () => {
   });
 
   it("shows the API client's network error instead of an empty connections state", async () => {
-    mockEndpoints(
-      [jsonResponse(savedProfile)],
-      [new TypeError("Failed to fetch")],
-    );
+    mockApi({
+      "GET /profile": [{ status: 200, body: savedProfile }],
+      "GET /matches": [new TypeError("Failed to fetch")],
+    });
     renderApp();
 
     await waitFor(() => {
