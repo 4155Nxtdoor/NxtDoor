@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -33,14 +34,17 @@ public class SwipeService {
     private final MatchRepository matches;
 
     public SwipeService(UserRepository users, ProfileRepository profiles, SwipeRepository swipes,
-                        MatchRepository matches) {
+            MatchRepository matches) {
         this.users = users;
         this.profiles = profiles;
         this.swipes = swipes;
         this.matches = matches;
     }
 
-    /** A random profile the user hasn't swiped on yet, or empty once they've seen everyone. */
+    /**
+     * A random profile the user hasn't swiped on yet, or empty once they've seen
+     * everyone.
+     */
     @Transactional(readOnly = true)
     public Optional<ProfileResponse> nextCandidate(String email) {
         User me = userWithProfile(email);
@@ -48,7 +52,7 @@ public class SwipeService {
     }
 
     /** Records the swipe and creates a match when it completes a mutual "yes". */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public SwipeResponse swipe(String email, SwipeRequest request) {
         User me = userWithProfile(email);
         UUID targetId = request.targetUserId();
@@ -59,6 +63,11 @@ public class SwipeService {
                 .filter(SwipeService::isComplete)
                 .filter(profile -> users.findById(targetId).map(User::isEmailVerified).orElse(false))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
+        if (request.liked()) {
+            // A reciprocal Like waits here until the first commits, so its later read can
+            // see that Like.
+            matches.lockPairForSwipe(me.getId(), targetId);
+        }
         if (swipes.existsBySwiperIdAndTargetId(me.getId(), targetId)) {
             throw alreadySwiped();
         }
@@ -94,7 +103,10 @@ public class SwipeService {
                 .toList();
     }
 
-    /** Swiping needs a complete profile, so the other person has something to see if it's a match. */
+    /**
+     * Swiping needs a complete profile, so the other person has something to see if
+     * it's a match.
+     */
     private User userWithProfile(String email) {
         User me = userFor(email);
         Profile mine = profiles.findByUserId(me.getId())
@@ -107,7 +119,10 @@ public class SwipeService {
         return me;
     }
 
-    /** Matches the frontend's "Profile ready" rule: a profile counts once it has a photo. */
+    /**
+     * Matches the frontend's "Profile ready" rule: a profile counts once it has a
+     * photo.
+     */
     private static boolean isComplete(Profile profile) {
         return !profile.getPhotoUrls().isEmpty();
     }
