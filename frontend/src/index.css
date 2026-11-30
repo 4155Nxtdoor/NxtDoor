@@ -1391,11 +1391,22 @@ a {
   margin-top: var(--space-4);
 }
 
+/* Keep the name and bio above the fold on laptop-sized screens. */
+.discover-card .profile-card__main-photo {
+  max-height: 45vh;
+}
+
+/* Pass/Like stay on screen while the rest of a long card scrolls. */
 .discover-card__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
   margin-top: var(--space-4);
+  padding-block: var(--space-3);
+  background: var(--color-background);
 }
 
 .discover-card [role="status"] {

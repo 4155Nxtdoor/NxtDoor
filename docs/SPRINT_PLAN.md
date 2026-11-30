@@ -152,12 +152,12 @@ Not a feature week, purely foundation.
 
 ## Week 5 — Polish, QA, Demo Prep (all hands)
 
-- [ ] Cross-browser/cross-device pass on all core flows, including chat.
+- [x] Cross-browser/cross-device pass on all core flows, including chat. — *automated walkthrough in Chrome and Edge at desktop and phone sizes; Firefox and Safari weren't tested*
 - [x] Seed script for realistic-looking demo data (several fake profiles with varied interests/photos, and a couple of pre-existing matches with sample chat history) so the live demo doesn't rely on typing everything in front of the class.
-- [ ] Fix whatever issues turn up in a full internal walkthrough of the app as if it were the real demo.
+- [x] Fix whatever issues turn up in a full internal walkthrough of the app as if it were the real demo. — *only issue found: Pass/Like fell below the fold on laptop screens (fixed)*
 - [x] Security sanity check: confirm every non-public endpoint actually requires a valid JWT, and that messages can only be read/sent by the two users on that match. — *only the four `/api/auth/*` routes are public; integration tests confirm `401` without a JWT and `404` for anyone outside a match*
-- [ ] Basic error states (failed login, no more candidates to swipe, message failed to send, etc.) — don't let the demo hit a raw stack trace.
-- [ ] Prepare demo script: who presents which part, and a fallback plan if the free-tier backend is cold-starting right as the demo starts.
+- [x] Basic error states (failed login, no more candidates to swipe, message failed to send, etc.) — don't let the demo hit a raw stack trace.
+- [ ] Prepare demo script: who presents which part, and a fallback plan if the free-tier backend is cold-starting right as the demo starts. — *draft script (accounts, steps, fallbacks) is with the team for review; presenters still need to be assigned*
 
 **Track completion:** [ ] Track A complete for Week 5  |  [ ] Track B complete for Week 5
 
