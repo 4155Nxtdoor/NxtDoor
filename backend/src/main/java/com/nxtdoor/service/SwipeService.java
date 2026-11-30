@@ -34,17 +34,14 @@ public class SwipeService {
     private final MatchRepository matches;
 
     public SwipeService(UserRepository users, ProfileRepository profiles, SwipeRepository swipes,
-            MatchRepository matches) {
+                        MatchRepository matches) {
         this.users = users;
         this.profiles = profiles;
         this.swipes = swipes;
         this.matches = matches;
     }
 
-    /**
-     * A random profile the user hasn't swiped on yet, or empty once they've seen
-     * everyone.
-     */
+    /** A random profile the user hasn't swiped on yet, or empty once they've seen everyone. */
     @Transactional(readOnly = true)
     public Optional<ProfileResponse> nextCandidate(String email) {
         User me = userWithProfile(email);
@@ -64,8 +61,7 @@ public class SwipeService {
                 .filter(profile -> users.findById(targetId).map(User::isEmailVerified).orElse(false))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
         if (request.liked()) {
-            // A reciprocal Like waits here until the first commits, so its later read can
-            // see that Like.
+            // A reciprocal "yes" waits here until the first commits, so its later read can see that like.
             matches.lockPairForSwipe(me.getId(), targetId);
         }
         if (swipes.existsBySwiperIdAndTargetId(me.getId(), targetId)) {
@@ -103,10 +99,7 @@ public class SwipeService {
                 .toList();
     }
 
-    /**
-     * Swiping needs a complete profile, so the other person has something to see if
-     * it's a match.
-     */
+    /** Swiping needs a complete profile, so the other person has something to see if it's a match. */
     private User userWithProfile(String email) {
         User me = userFor(email);
         Profile mine = profiles.findByUserId(me.getId())
@@ -119,10 +112,7 @@ public class SwipeService {
         return me;
     }
 
-    /**
-     * Matches the frontend's "Profile ready" rule: a profile counts once it has a
-     * photo.
-     */
+    /** Matches the frontend's "Profile ready" rule: a profile counts once it has a photo. */
     private static boolean isComplete(Profile profile) {
         return !profile.getPhotoUrls().isEmpty();
     }
