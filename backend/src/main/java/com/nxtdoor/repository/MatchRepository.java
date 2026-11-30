@@ -15,7 +15,18 @@ import org.springframework.data.repository.query.Param;
  */
 public interface MatchRepository extends JpaRepository<Match, UUID> {
 
-    /** Inserts the match unless the pair already has one; safe if both users swipe "yes" at once. */
+    /**
+     * Serializes "yes" swipes for the same pair until the current transaction ends, so when both
+     * users like each other at once, the second waits for the first and then sees its like.
+     */
+    @Query(value = """
+            SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(
+                'nxtdoor:swipe:' || CAST(LEAST(:a, :b) AS text) || ':' || CAST(GREATEST(:a, :b) AS text), 0
+            ))
+            """, nativeQuery = true)
+    int lockPairForSwipe(@Param("a") UUID userA, @Param("b") UUID userB);
+
+    /** Inserts the match unless the pair already has one, so a pair can never have two matches. */
     @Modifying
     @Query(value = """
             INSERT INTO matches (id, user_one_id, user_two_id, created_at)

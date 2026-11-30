@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -48,7 +49,7 @@ public class SwipeService {
     }
 
     /** Records the swipe and creates a match when it completes a mutual "yes". */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public SwipeResponse swipe(String email, SwipeRequest request) {
         User me = userWithProfile(email);
         UUID targetId = request.targetUserId();
@@ -59,6 +60,10 @@ public class SwipeService {
                 .filter(SwipeService::isComplete)
                 .filter(profile -> users.findById(targetId).map(User::isEmailVerified).orElse(false))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
+        if (request.liked()) {
+            // A reciprocal "yes" waits here until the first commits, so its later read can see that like.
+            matches.lockPairForSwipe(me.getId(), targetId);
+        }
         if (swipes.existsBySwiperIdAndTargetId(me.getId(), targetId)) {
             throw alreadySwiped();
         }

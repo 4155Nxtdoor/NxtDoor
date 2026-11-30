@@ -17,11 +17,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -40,6 +46,8 @@ class SwipeAndMatchFlowTest extends NxtDoorIntegrationTest {
     private JwtService jwtService;
     @Autowired
     private TransactionTemplate transactions;
+    @Autowired
+    private JdbcTemplate jdbc;
 
     /** A signed-in test account; {@code auth} is its Authorization header value. */
     private record Account(UUID id, String name, String auth) {
@@ -74,8 +82,78 @@ class SwipeAndMatchFlowTest extends NxtDoorIntegrationTest {
     }
 
     @Test
+    void simultaneousMutualYesCreatesOneMatchVisibleToBothUsers() throws Exception {
+        Account alex = account("alex");
+        Account blake = account("blake");
+        var secondPid = new CompletableFuture<Integer>();
+        var executor = Executors.newSingleThreadExecutor();
+        record Requests(MvcResult first, Future<MvcResult> second) {
+        }
+
+        try {
+            Requests requests = transactions.execute(tx -> {
+                try {
+                    Integer firstPid = jdbc.queryForObject("SELECT pg_backend_pid()", Integer.class);
+                    MvcResult first = swipe(alex, blake, true).andExpect(status().isCreated()).andReturn();
+
+                    // Keep Alex's swipe uncommitted while Blake's request reaches the same pair.
+                    Future<MvcResult> second = executor.submit(() -> transactions.execute(otherTx -> {
+                        try {
+                            secondPid.complete(jdbc.queryForObject("SELECT pg_backend_pid()", Integer.class));
+                            return swipe(blake, alex, true).andExpect(status().isCreated()).andReturn();
+                        } catch (Exception exception) {
+                            secondPid.completeExceptionally(exception);
+                            throw new IllegalStateException("The reciprocal swipe failed", exception);
+                        }
+                    }));
+
+                    int pid = secondPid.get(10, TimeUnit.SECONDS);
+                    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+                    while (!second.isDone()) {
+                        // Fixed code waits for Alex's pair lock; old code finishes with no match.
+                        if (Boolean.TRUE.equals(jdbc.queryForObject(
+                                "SELECT ? = ANY (pg_blocking_pids(?))", Boolean.class, firstPid, pid))) {
+                            break;
+                        }
+                        if (System.nanoTime() >= deadline) {
+                            throw new AssertionError("The reciprocal swipe neither finished nor waited for the first");
+                        }
+                        Thread.sleep(10);
+                    }
+                    return new Requests(first, second);
+                } catch (Exception exception) {
+                    throw new IllegalStateException("Could not coordinate simultaneous swipes", exception);
+                }
+            });
+
+            MvcResult second = requests.second().get(10, TimeUnit.SECONDS);
+            boolean firstMatched = JsonPath.read(requests.first().getResponse().getContentAsString(), "$.matched");
+            boolean secondMatched = JsonPath.read(second.getResponse().getContentAsString(), "$.matched");
+            assertThat(List.of(firstMatched, secondMatched)).containsExactlyInAnyOrder(false, true);
+            assertThat(matches.count()).isEqualTo(1);
+
+            String matchId = matches.findByPair(alex.id(), blake.id()).orElseThrow().getId().toString();
+            mvc.perform(get("/api/matches").header("Authorization", alex.auth()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$[0].matchId").value(matchId))
+                    .andExpect(jsonPath("$[0].profile.name").value("blake"));
+            mvc.perform(get("/api/matches").header("Authorization", blake.auth()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$[0].matchId").value(matchId))
+                    .andExpect(jsonPath("$[0].profile.name").value("alex"));
+        } finally {
+            executor.shutdownNow();
+            assertThat(executor.awaitTermination(10, TimeUnit.SECONDS))
+                    .as("the reciprocal swipe transaction finishes before database cleanup")
+                    .isTrue();
+        }
+    }
+
+    @Test
     void aPairCanOnlyEverHaveOneMatch() {
-        // Simulates both users' "yes" swipes racing to create the match, in either order.
+        // Repeated inserts in either pair order must reuse the same match.
         Account alex = account("alex");
         Account blake = account("blake");
 
@@ -117,6 +195,7 @@ class SwipeAndMatchFlowTest extends NxtDoorIntegrationTest {
         swipe(alex, casey, true);
 
         mvc.perform(get("/api/matches").header("Authorization", alex.auth()))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].profile.name").value("casey"))
                 .andExpect(jsonPath("$[1].profile.name").value("blake"));
@@ -155,6 +234,7 @@ class SwipeAndMatchFlowTest extends NxtDoorIntegrationTest {
         Set<String> firstCandidates = new HashSet<>();
         for (int i = 0; i < 20; i++) {
             String body = mvc.perform(get("/api/discover").header("Authorization", alex.auth()))
+                    .andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
             firstCandidates.add(JsonPath.read(body, "$.userId"));
         }
