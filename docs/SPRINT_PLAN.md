@@ -105,8 +105,8 @@ Not a feature week, purely foundation.
 - [ ] Swipe deck UI (`react-tinder-card` or Framer Motion) — *partial: `/discover` shows one profile card at a time, but there's no swipe gesture yet*
 - [x] Yes/No buttons as a non-gesture fallback — Pass / Like on `/discover`
 - [x] "It's a Match!" UI moment — `MatchScreen` opens on `/discover` when a like completes a match
-- [ ] Matches list screen — *placeholder only: `/matches` shows how many matches you have, but not the list itself*
-- [ ] Wiring to discovery/swipe/matches-list endpoints — *partial: discovery and swipe are wired; matches-list is only used for the match count*
+- [x] Matches list screen — `/matches` lists matches newest first; each opens its chat
+- [x] Wiring to discovery/swipe/matches-list endpoints
 
 **Track completion:** [x] Track A complete for Week 3  |  [ ] Track B complete for Week 3
 
@@ -132,11 +132,11 @@ Not a feature week, purely foundation.
 
 **Track B checklist**
 
-- [ ] Chat UI opened from a match — *not started (`MessagePage.tsx` and `api/messages.ts` are empty placeholders)*
-- [ ] Message list + send box
-- [ ] Polling wired to the fetch-messages endpoint (see `TECHNICAL_STACK.md` section 2a for the recommended polling approach over WebSockets)
+- [x] Chat UI opened from a match — `/matches/:matchId`, from the matches list or "Start Chatting" on the match screen
+- [x] Message list + send box — Enter sends, Shift+Enter adds a line; a failed send shows the error and keeps the text
+- [x] Polling wired to the fetch-messages endpoint — every 3 seconds while the chat is open and the tab is visible (see `TECHNICAL_STACK.md` section 2a for the recommended polling approach over WebSockets)
 
-**Track completion:** [x] Track A complete for Week 4  |  [ ] Track B complete for Week 4
+**Track completion:** [x] Track A complete for Week 4  |  [x] Track B complete for Week 4
 
 **Definition of done:** Two matched test accounts can exchange messages and see each other's messages appear within the polling interval, both locally and on the deployed environment.
 

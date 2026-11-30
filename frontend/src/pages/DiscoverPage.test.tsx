@@ -166,7 +166,7 @@ describe("discover page", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("links from the match screen to the matches page", async () => {
+  it("opens the new conversation from the match screen", async () => {
     mockApi({
       "GET /discover": [
         { status: 200, body: profile("Chris") },
@@ -177,18 +177,17 @@ describe("discover page", () => {
       ],
       "GET /profile": [{ status: 200, body: profile("Jane") }],
       "GET /matches": [{ status: 200, body: [match("Chris")] }],
+      "GET /matches/match-Chris/messages": [{ status: 200, body: [] }],
     });
     const user = userEvent.setup();
     renderApp("/discover");
 
     await user.click(await screen.findByRole("button", { name: "Like 💚" }));
     await user.click(
-      await screen.findByRole("link", { name: "See Your Matches" }),
+      await screen.findByRole("link", { name: "Start Chatting" }),
     );
 
-    expect(
-      await screen.findByRole("heading", { name: "You have 1 match!" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Say hi to Chris! 👋")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -310,17 +309,6 @@ describe("discover page", () => {
 });
 
 describe("match counts", () => {
-  it("matches page reports how many matches the user has", async () => {
-    mockApi({
-      "GET /matches": [{ status: 200, body: [match("Alex"), match("Maria")] }],
-    });
-    renderApp("/matches");
-
-    expect(
-      await screen.findByRole("heading", { name: "You have 2 matches!" }),
-    ).toBeInTheDocument();
-  });
-
   it("matches page shows the empty state with no matches", async () => {
     mockApi({ "GET /matches": [{ status: 200, body: [] }] });
     renderApp("/matches");
