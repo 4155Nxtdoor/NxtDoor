@@ -8,6 +8,7 @@ import SignUpPage from "./pages/SignUpPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import DiscoverPage from "./pages/DiscoverPage";
 import MatchesPage from "./pages/MatchesPage";
+import MessagePage from "./pages/MessagePage";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/discover" element={<DiscoverPage />} />
           <Route path="/matches" element={<MatchesPage />} />
+          <Route path="/matches/:matchId" element={<MessagePage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>

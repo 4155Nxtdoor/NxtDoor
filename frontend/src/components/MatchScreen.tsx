@@ -62,8 +62,11 @@ export function MatchScreen({ currentUser, match, onClose }: MatchScreenProps) {
           <Button ref={closeButton} variant="secondary" onClick={onClose}>
             Keep Discovering
           </Button>
-          <Link to="/matches" className="button button--primary">
-            See Your Matches
+          <Link
+            to={`/matches/${match.matchId}`}
+            className="button button--primary"
+          >
+            Start Chatting
           </Link>
         </div>
       </div>
