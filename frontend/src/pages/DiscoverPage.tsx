@@ -1,13 +1,21 @@
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDiscovery } from "../api/discovery";
 import { ApiError } from "../api/client";
+import { useProfile } from "../api/profile";
 import { Alert } from "../components/Alert";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { MatchScreen } from "../components/MatchScreen";
 import { ProfileCard } from "../components/ProfileCard";
+import type { Match } from "../types/matches";
 
 function DiscoverPage() {
   const { query, swipe } = useDiscovery();
+  const { query: myProfile } = useProfile();
+  // The match to celebrate, set when a like completes a mutual match.
+  const [newMatch, setNewMatch] = useState<Match | null>(null);
+  const closeMatch = useCallback(() => setNewMatch(null), []);
 
   const profile = query.data;
   // The backend answers 403 when the user's own profile is missing or has no photo.
@@ -17,10 +25,17 @@ function DiscoverPage() {
   function handleSwipe(liked: boolean) {
     if (!profile) return;
 
-    swipe.mutate({
-      targetUserId: profile.userId,
-      liked,
-    });
+    swipe.mutate(
+      {
+        targetUserId: profile.userId,
+        liked,
+      },
+      {
+        onSuccess: (result) => {
+          if (result.matched && result.match) setNewMatch(result.match);
+        },
+      },
+    );
   }
 
   return (
@@ -106,6 +121,14 @@ function DiscoverPage() {
           </div>
         )}
       </section>
+
+      {newMatch && (
+        <MatchScreen
+          currentUser={myProfile.data ?? null}
+          match={newMatch}
+          onClose={closeMatch}
+        />
+      )}
     </div>
   );
 }

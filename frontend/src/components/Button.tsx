@@ -1,6 +1,7 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+/** Accepts every <button> prop, including `ref` (passed through to the element). */
+interface ButtonProps extends ComponentProps<"button"> {
   variant?: "primary" | "secondary" | "link";
   loading?: boolean;
 }
