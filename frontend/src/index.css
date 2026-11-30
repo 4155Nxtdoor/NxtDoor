@@ -1401,3 +1401,93 @@ a {
 .discover-card [role="status"] {
   text-align: center;
 }
+
+/* ---- "It's a Match!" screen ---- */
+
+.match-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(17, 24, 39, 0.55);
+}
+
+.match-screen__card {
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+}
+
+.match-screen__card h1 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary-strong);
+}
+
+.match-screen__card p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.match-screen__avatars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+}
+
+.match-screen__avatar {
+  margin: 0;
+}
+
+.match-screen__avatar img,
+.match-screen__avatar-empty {
+  width: 112px;
+  height: 112px;
+  border: 4px solid var(--color-success-border);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.match-screen__avatar-empty {
+  display: grid;
+  place-items: center;
+  background: var(--color-success-bg);
+  font-size: 40px;
+}
+
+.match-screen__avatar figcaption {
+  margin-top: var(--space-2);
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.match-screen__plus {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.match-screen__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.match-screen__actions .button {
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .match-screen__avatar img,
+  .match-screen__avatar-empty {
+    width: 88px;
+    height: 88px;
+  }
+
+  .match-screen__actions {
+    grid-template-columns: 1fr;
+  }
+}

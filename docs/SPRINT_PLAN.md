@@ -104,7 +104,7 @@ Not a feature week, purely foundation.
 
 - [ ] Swipe deck UI (`react-tinder-card` or Framer Motion) — *partial: `/discover` shows one profile card at a time, but there's no swipe gesture yet*
 - [x] Yes/No buttons as a non-gesture fallback — Pass / Like on `/discover`
-- [ ] "It's a Match!" UI moment — *not started: the swipe response's `matched` flag is ignored*
+- [x] "It's a Match!" UI moment — `MatchScreen` opens on `/discover` when a like completes a match
 - [ ] Matches list screen — *placeholder only: `/matches` shows how many matches you have, but not the list itself*
 - [ ] Wiring to discovery/swipe/matches-list endpoints — *partial: discovery and swipe are wired; matches-list is only used for the match count*
 

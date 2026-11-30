@@ -7,6 +7,9 @@ import type { Profile } from "../types/profile";
 import { fakeJwt, renderApp } from "../test/renderApp";
 import { mockApi } from "../test/mockApi";
 
+// Confetti draws on a <canvas>, which jsdom doesn't implement.
+vi.mock("react-confetti", () => ({ default: () => null }));
+
 function profile(name: string, overrides: Partial<Profile> = {}): Profile {
   return {
     id: `profile-${name}`,
@@ -100,7 +103,7 @@ describe("discover page", () => {
     });
   });
 
-  it("moves on normally when a like completes a match", async () => {
+  it("celebrates a like that completes a match", async () => {
     mockApi({
       "GET /discover": [
         { status: 200, body: profile("Chris") },
@@ -109,6 +112,7 @@ describe("discover page", () => {
       "POST /swipes": [
         { status: 201, body: { matched: true, match: match("Chris") } },
       ],
+      "GET /profile": [{ status: 200, body: profile("Jane") }],
       "GET /matches": [{ status: 200, body: [match("Chris")] }],
     });
     const user = userEvent.setup();
@@ -116,9 +120,96 @@ describe("discover page", () => {
 
     await user.click(await screen.findByRole("button", { name: "Like 💚" }));
 
+    const dialog = await screen.findByRole("dialog", {
+      name: "🎉 It's a Match! 🎉",
+    });
     expect(
-      await screen.findByRole("heading", { name: "Jordan" }),
+      within(dialog).getByText("You and Chris liked each other!"),
     ).toBeInTheDocument();
+    expect(within(dialog).getByAltText("Jane's profile photo")).toHaveAttribute(
+      "src",
+      "https://img/Jane-0.jpg",
+    );
+    expect(
+      within(dialog).getByAltText("Chris's profile photo"),
+    ).toHaveAttribute("src", "https://img/Chris-0.jpg");
+    expect(
+      within(dialog).getByRole("button", { name: "Keep Discovering" }),
+    ).toHaveFocus();
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Keep Discovering" }),
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Jordan" })).toBeInTheDocument();
+  });
+
+  it("closes the match screen with Escape", async () => {
+    mockApi({
+      "GET /discover": [
+        { status: 200, body: profile("Chris") },
+        { status: 204 },
+      ],
+      "POST /swipes": [
+        { status: 201, body: { matched: true, match: match("Chris") } },
+      ],
+      "GET /profile": [{ status: 200, body: profile("Jane") }],
+    });
+    const user = userEvent.setup();
+    renderApp("/discover");
+
+    await user.click(await screen.findByRole("button", { name: "Like 💚" }));
+    await screen.findByRole("dialog");
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("links from the match screen to the matches page", async () => {
+    mockApi({
+      "GET /discover": [
+        { status: 200, body: profile("Chris") },
+        { status: 204 },
+      ],
+      "POST /swipes": [
+        { status: 201, body: { matched: true, match: match("Chris") } },
+      ],
+      "GET /profile": [{ status: 200, body: profile("Jane") }],
+      "GET /matches": [{ status: 200, body: [match("Chris")] }],
+    });
+    const user = userEvent.setup();
+    renderApp("/discover");
+
+    await user.click(await screen.findByRole("button", { name: "Like 💚" }));
+    await user.click(
+      await screen.findByRole("link", { name: "See Your Matches" }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "You have 1 match!" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("doesn't celebrate a like that isn't a match yet", async () => {
+    mockApi({
+      "GET /discover": [
+        { status: 200, body: profile("Maria") },
+        { status: 200, body: profile("Alex") },
+      ],
+      "POST /swipes": [{ status: 201, body: { matched: false, match: null } }],
+      "GET /profile": [{ status: 200, body: profile("Jane") }],
+    });
+    const user = userEvent.setup();
+    renderApp("/discover");
+
+    await user.click(await screen.findByRole("button", { name: "Like 💚" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Alex" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("keeps the same student when the tab regains focus", async () => {
