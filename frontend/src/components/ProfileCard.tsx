@@ -1,4 +1,3 @@
-
 import { useId } from "react";
 import type { Profile } from "../types/profile";
 import type { CategoryPreferences } from "../types/categories";
@@ -17,8 +16,7 @@ export function ProfileCard({
   const [mainPhoto, ...otherPhotos] = profile.photoUrls;
 
   const hasCategories =
-    categoryPreferences &&
-    categoryPreferences.selectedCategories.length > 0;
+    categoryPreferences && categoryPreferences.selectedCategories.length > 0;
 
   return (
     <Card className="profile-card" aria-labelledby={headingId}>
@@ -29,9 +27,7 @@ export function ProfileCard({
           alt={`${profile.name}'s main profile photo`}
         />
       ) : (
-        <div className="profile-card__empty-photo">
-          No profile photo yet
-        </div>
+        <div className="profile-card__empty-photo">No profile photo yet</div>
       )}
 
       <div className="profile-card__details">
@@ -64,7 +60,9 @@ export function ProfileCard({
               categoryPreferences.study && (
                 <div className="profile-card__category">
                   <h4>📚 Study Buddies</h4>
-                  <p>Major: {categoryPreferences.study.major || "Not specified"}</p>
+                  <p>
+                    Major: {categoryPreferences.study.major || "Not specified"}
+                  </p>
                   <p>
                     Favorite subjects:{" "}
                     {categoryPreferences.study.favoriteSubjects.join(", ") ||
@@ -92,7 +90,8 @@ export function ProfileCard({
                   </p>
                   <p>
                     Workout frequency:{" "}
-                    {categoryPreferences.gym.workoutFrequency || "Not specified"}
+                    {categoryPreferences.gym.workoutFrequency ||
+                      "Not specified"}
                   </p>
                   <p>
                     Favorite activities:{" "}
@@ -127,8 +126,9 @@ export function ProfileCard({
                   </p>
                   <p>
                     Charlotte activities:{" "}
-                    {categoryPreferences.explore.charlotteActivities.join(", ") ||
-                      "Not specified"}
+                    {categoryPreferences.explore.charlotteActivities.join(
+                      ", ",
+                    ) || "Not specified"}
                   </p>
                 </div>
               )}

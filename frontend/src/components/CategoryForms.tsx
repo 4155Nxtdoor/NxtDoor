@@ -1,9 +1,5 @@
-
 import { useEffect, useState, type FormEvent } from "react";
-import type {
-  CategoryId,
-  CategoryPreferences,
-} from "../types/categories";
+import type { CategoryId, CategoryPreferences } from "../types/categories";
 
 interface CategoryFormsProps {
   onSave?: (preferences: CategoryPreferences) => void;
@@ -73,10 +69,9 @@ function CategoryForms({
   const [preferences, setPreferences] =
     useState<CategoryPreferences>(initialValues);
 
-  const [activeCategory, setActiveCategory] =
-    useState<CategoryId | null>(
-      initialValues.selectedCategories[0] ?? null,
-    );
+  const [activeCategory, setActiveCategory] = useState<CategoryId | null>(
+    initialValues.selectedCategories[0] ?? null,
+  );
 
   const [saveMessage, setSaveMessage] = useState("");
 
@@ -89,13 +84,11 @@ function CategoryForms({
   function toggleCategory(category: CategoryId) {
     setSaveMessage("");
 
-    const isSelected =
-      preferences.selectedCategories.includes(category);
+    const isSelected = preferences.selectedCategories.includes(category);
 
-    const remainingCategories =
-      preferences.selectedCategories.filter(
-        (item) => item !== category,
-      );
+    const remainingCategories = preferences.selectedCategories.filter(
+      (item) => item !== category,
+    );
 
     setPreferences((current) => ({
       ...current,
@@ -119,14 +112,17 @@ function CategoryForms({
   ) {
     setSaveMessage("");
 
-    setPreferences((current) => ({
-      ...current,
-      [category]: {
-        ...categoryDefaults[category],
-        ...(current[category] ?? {}),
-        [field]: value,
-      },
-    }) as CategoryPreferences);
+    setPreferences(
+      (current) =>
+        ({
+          ...current,
+          [category]: {
+            ...categoryDefaults[category],
+            ...(current[category] ?? {}),
+            [field]: value,
+          },
+        }) as CategoryPreferences,
+    );
   }
 
   // Add or remove a checkbox answer.
@@ -162,16 +158,15 @@ function CategoryForms({
         <p className="dashboard-eyebrow">FIND YOUR PEOPLE</p>
         <h2>What are you interested in?</h2>
         <p>
-          Choose as many categories as you like and tell us what
-          you're looking for.
+          Choose as many categories as you like and tell us what you're looking
+          for.
         </p>
       </div>
 
       {/* Category Selection */}
       <div className="category-forms__choices">
         {categories.map((category) => {
-          const selected =
-            preferences.selectedCategories.includes(category.id);
+          const selected = preferences.selectedCategories.includes(category.id);
 
           return (
             <button
@@ -207,9 +202,7 @@ function CategoryForms({
                 <button
                   key={category.id}
                   type="button"
-                  className={
-                    activeCategory === category.id ? "active" : ""
-                  }
+                  className={activeCategory === category.id ? "active" : ""}
                   onClick={() => setActiveCategory(category.id)}
                 >
                   {category.icon} {category.title}
@@ -228,11 +221,7 @@ function CategoryForms({
                   <input
                     value={preferences.study?.major ?? ""}
                     onChange={(event) =>
-                      updatePreferences(
-                        "study",
-                        "major",
-                        event.target.value,
-                      )
+                      updatePreferences("study", "major", event.target.value)
                     }
                     placeholder="Example: Computer Science"
                   />
@@ -241,31 +230,29 @@ function CategoryForms({
                 <fieldset>
                   <legend>What subjects do you enjoy?</legend>
 
-                  {[
-                    "Math",
-                    "Science",
-                    "Technology",
-                    "Writing",
-                    "Business",
-                  ].map((subject) => (
-                    <label key={subject}>
-                      <input
-                        type="checkbox"
-                        checked={
-                          preferences.study?.favoriteSubjects.includes(subject) ?? false
-                        }
-                        onChange={() =>
-                          toggleAnswer(
-                            "study",
-                            "favoriteSubjects",
-                            subject,
-                            preferences.study?.favoriteSubjects ?? [],
-                          )
-                        }
-                      />
-                      {subject}
-                    </label>
-                  ))}
+                  {["Math", "Science", "Technology", "Writing", "Business"].map(
+                    (subject) => (
+                      <label key={subject}>
+                        <input
+                          type="checkbox"
+                          checked={
+                            preferences.study?.favoriteSubjects.includes(
+                              subject,
+                            ) ?? false
+                          }
+                          onChange={() =>
+                            toggleAnswer(
+                              "study",
+                              "favoriteSubjects",
+                              subject,
+                              preferences.study?.favoriteSubjects ?? [],
+                            )
+                          }
+                        />
+                        {subject}
+                      </label>
+                    ),
+                  )}
                 </fieldset>
 
                 <label>
@@ -369,31 +356,29 @@ function CategoryForms({
                 <fieldset>
                   <legend>Favorite workout activities</legend>
 
-                  {[
-                    "Weightlifting",
-                    "Cardio",
-                    "Running",
-                    "Yoga",
-                    "Sports",
-                  ].map((activity) => (
-                    <label key={activity}>
-                      <input
-                        type="checkbox"
-                        checked={
-                          preferences.gym?.favoriteActivities.includes(activity) ?? false
-                        }
-                        onChange={() =>
-                          toggleAnswer(
-                            "gym",
-                            "favoriteActivities",
-                            activity,
-                            preferences.gym?.favoriteActivities ?? [],
-                          )
-                        }
-                      />
-                      {activity}
-                    </label>
-                  ))}
+                  {["Weightlifting", "Cardio", "Running", "Yoga", "Sports"].map(
+                    (activity) => (
+                      <label key={activity}>
+                        <input
+                          type="checkbox"
+                          checked={
+                            preferences.gym?.favoriteActivities.includes(
+                              activity,
+                            ) ?? false
+                          }
+                          onChange={() =>
+                            toggleAnswer(
+                              "gym",
+                              "favoriteActivities",
+                              activity,
+                              preferences.gym?.favoriteActivities ?? [],
+                            )
+                          }
+                        />
+                        {activity}
+                      </label>
+                    ),
+                  )}
                 </fieldset>
 
                 <label>
@@ -437,7 +422,8 @@ function CategoryForms({
                       <input
                         type="checkbox"
                         checked={
-                          preferences.explore?.placesToVisit.includes(place) ?? false
+                          preferences.explore?.placesToVisit.includes(place) ??
+                          false
                         }
                         onChange={() =>
                           toggleAnswer(
@@ -486,7 +472,9 @@ function CategoryForms({
                       <input
                         type="checkbox"
                         checked={
-                          preferences.explore?.campusActivities.includes(activity) ?? false
+                          preferences.explore?.campusActivities.includes(
+                            activity,
+                          ) ?? false
                         }
                         onChange={() =>
                           toggleAnswer(
@@ -503,9 +491,7 @@ function CategoryForms({
                 </fieldset>
 
                 <fieldset>
-                  <legend>
-                    What would you like to explore in Charlotte?
-                  </legend>
+                  <legend>What would you like to explore in Charlotte?</legend>
 
                   {[
                     "Local restaurants",
@@ -518,7 +504,9 @@ function CategoryForms({
                       <input
                         type="checkbox"
                         checked={
-                          preferences.explore?.charlotteActivities.includes(activity) ?? false
+                          preferences.explore?.charlotteActivities.includes(
+                            activity,
+                          ) ?? false
                         }
                         onChange={() =>
                           toggleAnswer(
@@ -537,10 +525,7 @@ function CategoryForms({
             )}
 
             {/* Save Button */}
-            <button
-              type="submit"
-              className="button button--primary"
-            >
+            <button type="submit" className="button button--primary">
               Save My Interests
             </button>
 

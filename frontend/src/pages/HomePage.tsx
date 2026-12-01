@@ -136,17 +136,13 @@ function HomePage() {
               to="/profile"
               className={`category-card category-card--${category.id}`}
             >
-              <span className="category-card__icon">
-                {category.icon}
-              </span>
+              <span className="category-card__icon">{category.icon}</span>
 
               <h3>{category.title}</h3>
 
               <p>{category.description}</p>
 
-              <span className="category-card__action">
-                Set up interests →
-              </span>
+              <span className="category-card__action">Set up interests →</span>
             </Link>
           ))}
         </div>

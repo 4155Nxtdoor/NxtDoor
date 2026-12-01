@@ -175,12 +175,12 @@ function ProfilePage() {
             <CategoryForms
               onChange={handleCategoryChange}
               onSave={(preferences) => {
-              handleCategoryChange(preferences);
-              localStorage.setItem(
-                "nxtdoor-category-preferences",
-                JSON.stringify(preferences),
-              );
-            }}
+                handleCategoryChange(preferences);
+                localStorage.setItem(
+                  "nxtdoor-category-preferences",
+                  JSON.stringify(preferences),
+                );
+              }}
             />
           </Card>
 
