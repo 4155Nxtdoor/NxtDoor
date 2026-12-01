@@ -1,17 +1,36 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useProfile } from "../api/profile";
 import { Alert } from "../components/Alert";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import CategoryForms from "../components/CategoryForms";
 import { PhotoUpload } from "../components/PhotoUpload";
 import { ProfileCard } from "../components/ProfileCard";
 import { ProfileForm } from "../components/ProfileForm";
 import type { ProfileRequest } from "../types/profile";
+import type { CategoryPreferences } from "../types/categories";
 
 function ProfilePage() {
   const { query, save, upload, remove } = useProfile();
+
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // Category preferences
+  const [categoryPreferences, setCategoryPreferences] =
+    useState<CategoryPreferences>({
+      selectedCategories: [],
+      study: null,
+      gym: null,
+      explore: null,
+    });
+
+  const handleCategoryChange = useCallback(
+    (preferences: CategoryPreferences) => {
+      setCategoryPreferences(preferences);
+    },
+    [],
+  );
 
   const busy = save.isPending || upload.isPending || remove.isPending;
 
@@ -140,6 +159,31 @@ function ProfilePage() {
             />
           </Card>
 
+          {/* Category Interests */}
+          <Card className="profile-editor-card">
+            <div className="profile-section-title">
+              <span>💚</span>
+              <div>
+                <h2>My Categories</h2>
+                <p>
+                  Choose the kinds of friendships and activities you're looking
+                  for.
+                </p>
+              </div>
+            </div>
+
+            <CategoryForms
+              onChange={handleCategoryChange}
+              onSave={(preferences) => {
+                handleCategoryChange(preferences);
+                localStorage.setItem(
+                  "nxtdoor-category-preferences",
+                  JSON.stringify(preferences),
+                );
+              }}
+            />
+          </Card>
+
           {/* Vibe Card */}
           <Card className="profile-editor-card">
             <div className="profile-section-title">
@@ -234,7 +278,10 @@ function ProfilePage() {
           </div>
 
           {profile ? (
-            <ProfileCard profile={profile} />
+            <ProfileCard
+              profile={profile}
+              categoryPreferences={categoryPreferences}
+            />
           ) : (
             <Card className="profile-preview-empty">
               <span>👀</span>
