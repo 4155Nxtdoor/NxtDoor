@@ -10,8 +10,8 @@ function HomePage() {
   const { email } = useAuth();
   const { query } = useProfile();
   const matches = useMatches();
+
   const matchCount = matches.data?.length ?? 0;
-  // While both requests are in flight, show one loading card instead of two.
   const loadingDashboard = query.isPending && matches.isPending;
 
   const profile = query.data ?? null;
@@ -22,6 +22,27 @@ function HomePage() {
   const profileComplete = Boolean(
     profile?.name.trim() && profile.photoUrls.length > 0,
   );
+
+  const categories = [
+    {
+      id: "study",
+      title: "Study Buddies",
+      icon: "📚",
+      description: "Find your perfect study partner.",
+    },
+    {
+      id: "gym",
+      title: "Gym Buddies",
+      icon: "🏋️",
+      description: "Find someone to work out with.",
+    },
+    {
+      id: "explore",
+      title: "Explore Campus",
+      icon: "🌎",
+      description: "Discover campus and Charlotte with new friends.",
+    },
+  ];
 
   return (
     <div className="dashboard">
@@ -41,7 +62,7 @@ function HomePage() {
         <div className="dashboard-welcome__mascot">🌱</div>
       </section>
 
-      {/* Profile Reminder */}
+      {/* Dashboard Loading */}
       {loadingDashboard && (
         <Card className="dashboard-empty">
           <p role="status">Loading your dashboard…</p>
@@ -54,6 +75,7 @@ function HomePage() {
         </Card>
       )}
 
+      {/* Profile Reminder */}
       {query.isError && (
         <Card className="dashboard-empty">
           <h3>We couldn't load your profile</h3>
@@ -97,7 +119,7 @@ function HomePage() {
         </Card>
       )}
 
-      {/* Discover Section */}
+      {/* Discover Categories */}
       <section className="dashboard-section">
         <div className="dashboard-section__heading">
           <div>
@@ -108,30 +130,29 @@ function HomePage() {
         </div>
 
         <div className="dashboard-categories">
-          <article className="category-card category-card--study">
-            <span className="category-card__icon">📚</span>
-            <h3>Study Buddies</h3>
-            <p>Find someone to study, work, and survive finals with.</p>
-            <span className="category-card__tag">COMING SOON</span>
-          </article>
+          {categories.map((category) => (
+            <Link
+              key={category.id}
+              to="/profile"
+              className={`category-card category-card--${category.id}`}
+            >
+              <span className="category-card__icon">
+                {category.icon}
+              </span>
 
-          <article className="category-card category-card--gym">
-            <span className="category-card__icon">🏋️</span>
-            <h3>Gym Buddies</h3>
-            <p>Find your workout partner and stay motivated together.</p>
-            <span className="category-card__tag">COMING SOON</span>
-          </article>
+              <h3>{category.title}</h3>
 
-          <article className="category-card category-card--explore">
-            <span className="category-card__icon">🌎</span>
-            <h3>Explore Campus</h3>
-            <p>Meet someone who wants to discover new places with you.</p>
-            <span className="category-card__tag">COMING SOON</span>
-          </article>
+              <p>{category.description}</p>
+
+              <span className="category-card__action">
+                Set up interests →
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Connections Section */}
+      {/* Connections */}
       <section className="dashboard-section">
         <div className="dashboard-section__heading">
           <div>
